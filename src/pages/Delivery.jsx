@@ -13,83 +13,81 @@ import {
   Sparkles,
   Store,
 } from "lucide-react";
-
-const DELIVERY_ZONES = [
-  {
-    icon: Truck,
-    badge: "Eng mashhur",
-    title: "Toshkent shahri bo‘ylab",
-    time: "2 – 4 soat ichida",
-    price: "25 000 so‘m",
-    note: "300 000 so‘mdan yuqori buyurtmalarga — BEPUL",
-    accent: "#ff6f61",
-    bg: "#fff1f0",
-  },
-  {
-    icon: MapPin,
-    badge: "Butun respublika",
-    title: "Viloyatlar markazlariga",
-    time: "1 – 2 ish kuni",
-    price: "35 000 so‘m",
-    note: "Pochta va ishonchli kuryerlik xizmati orqali",
-    accent: "#6366f1",
-    bg: "#eef2ff",
-  },
-  {
-    icon: Store,
-    badge: "Tezkor",
-    title: "Do‘kondan olib ketish",
-    time: "Buyurtmadan 30 daqiqa o‘tib",
-    price: "Bepul",
-    note: "Shayxontohur tumani, Navoiy ko‘chasi 24-uy",
-    accent: "#10b981",
-    bg: "#ecfdf5",
-  },
-];
-
-const STEPS = [
-  {
-    num: "01",
-    title: "O‘yinchoq tanlash",
-    desc: "Katalogdan farzandingiz yoshiga mos o‘yinchoqni tanlaysiz va aloqa sahifasi orqali buyurtma qoldirasiz.",
-  },
-  {
-    num: "02",
-    title: "Tekshiruv va sovg‘a o‘rami",
-    desc: "Mutaxassislarimiz mahsulot butunligini tekshirib, xohishingizga ko‘ra bepul bayramona qutiga qadoqlaydi.",
-  },
-  {
-    num: "03",
-    title: "Eshikgacha yetkazish",
-    desc: "Kuryerimiz buyurtmani kelishilgan vaqtda ehtiyotkorlik bilan qo‘lingizga topshiradi.",
-  },
-];
-
-const FAQS = [
-  {
-    question: "To‘lovni qanday usullarda amalga oshirish mumkin?",
-    answer:
-      "Buyurtmani qabul qilib olganingizdan so‘ng naqd pul, Uzcard, Humo bank kartalari hamda Click yoki Payme ilovalari orqali to‘lashingiz mumkin.",
-  },
-  {
-    question: "Sovg‘a uchun chiroyli qadoqlab berasizlarmi?",
-    answer:
-      "Ha, albatta! Buyurtma berish vaqtida sovg‘a uchun ekanini aytsangiz, o‘yinchoqni rangli qog‘oz, lenta va tabrik otkritkasi bilan mutlaqo bepul bezatib beramiz.",
-  },
-  {
-    question: "O‘yinchoq yoqmasa yoki o‘lchami to‘g‘ri kelmasa almashtirish mumkinmi?",
-    answer:
-      "Qadog‘i ochilmagan va zarar yetmagan mahsulotlarni xarid qilingan kundan boshlab 7 kun ichida boshqa o‘yinchoqqa almashtirishingiz yoki qaytarishingiz mumkin.",
-  },
-  {
-    question: "Dam olish kunlari ham yetkazib berish ishlaydimi?",
-    answer:
-      "Ha, ToyShop yetkazib berish xizmati haftaning barcha kunlari, jumladan shanba va yakshanba kunlari ham soat 09:00 dan 21:00 gacha faoliyat yuritadi.",
-  },
-];
+import { useToys } from "../context/ToyContext";
 
 const Delivery = () => {
+  const { t } = useToys();
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+
+  const deliveryZones = [
+    {
+      icon: Truck,
+      badge: t("delivery.z1Badge"),
+      title: t("delivery.z1Title"),
+      time: t("delivery.z1Time"),
+      price: t("delivery.z1Price"),
+      note: t("delivery.z1Note"),
+      accent: "#ff6f61",
+      bg: "rgba(255, 111, 97, 0.14)",
+    },
+    {
+      icon: MapPin,
+      badge: t("delivery.z2Badge"),
+      title: t("delivery.z2Title"),
+      time: t("delivery.z2Time"),
+      price: t("delivery.z2Price"),
+      note: t("delivery.z2Note"),
+      accent: "#6366f1",
+      bg: "rgba(99, 102, 241, 0.14)",
+    },
+    {
+      icon: Store,
+      badge: t("delivery.z3Badge"),
+      title: t("delivery.z3Title"),
+      time: t("delivery.z3Time"),
+      price: t("delivery.z3Price"),
+      note: t("delivery.z3Note"),
+      accent: "#10b981",
+      bg: "rgba(16, 185, 129, 0.14)",
+    },
+  ];
+
+  const steps = [
+    {
+      num: "01",
+      title: t("delivery.s1Title"),
+      desc: t("delivery.s1Desc"),
+    },
+    {
+      num: "02",
+      title: t("delivery.s2Title"),
+      desc: t("delivery.s2Desc"),
+    },
+    {
+      num: "03",
+      title: t("delivery.s3Title"),
+      desc: t("delivery.s3Desc"),
+    },
+  ];
+
+  const faqs = [
+    {
+      question: t("delivery.q1"),
+      answer: t("delivery.a1"),
+    },
+    {
+      question: t("delivery.q2"),
+      answer: t("delivery.a2"),
+    },
+    {
+      question: t("delivery.q3"),
+      answer: t("delivery.a3"),
+    },
+    {
+      question: t("delivery.q4"),
+      answer: t("delivery.a4"),
+    },
+  ];
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex((prev) => (prev === idx ? -1 : idx));
@@ -116,6 +114,16 @@ const Delivery = () => {
           justify-content: space-between;
           gap: 32px;
           flex-wrap: wrap;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-hero {
+          background: linear-gradient(
+            135deg,
+            rgba(30, 27, 75, 0.78) 0%,
+            rgba(30, 41, 59, 0.96) 100%
+          );
+          border-color: rgba(148, 163, 184, 0.16);
         }
 
         .ts-del-pill {
@@ -132,6 +140,12 @@ const Delivery = () => {
           box-shadow: 0 6px 16px rgba(30, 27, 75, 0.05);
         }
 
+        body.ts-dark .ts-del-pill {
+          background: rgba(99, 102, 241, 0.18);
+          color: #a5b4fc;
+          box-shadow: none;
+        }
+
         .ts-del-title {
           margin: 0 0 14px;
           font-size: clamp(1.95rem, 3.5vw, 2.8rem);
@@ -141,12 +155,20 @@ const Delivery = () => {
           max-width: 620px;
         }
 
+        body.ts-dark .ts-del-title {
+          color: #f8fafc;
+        }
+
         .ts-del-subtitle {
           margin: 0;
           font-size: 1.02rem;
           line-height: 1.65;
           color: #4b5563;
           max-width: 580px;
+        }
+
+        body.ts-dark .ts-del-subtitle {
+          color: #94a3b8;
         }
 
         .ts-del-gift-badge {
@@ -159,13 +181,20 @@ const Delivery = () => {
           box-shadow: 0 14px 32px rgba(30, 27, 75, 0.07);
           border: 1px solid rgba(255, 111, 97, 0.16);
           max-width: 340px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-gift-badge {
+          background: #0f172a;
+          border-color: rgba(255, 111, 97, 0.25);
+          box-shadow: 0 16px 36px rgba(2, 6, 23, 0.5);
         }
 
         .ts-del-gift-icon {
           width: 52px;
           height: 52px;
           border-radius: 16px;
-          background: #fff1f0;
+          background: rgba(255, 111, 97, 0.14);
           color: #ff6f61;
           display: flex;
           align-items: center;
@@ -180,11 +209,19 @@ const Delivery = () => {
           margin-bottom: 4px;
         }
 
+        body.ts-dark .ts-del-gift-badge strong {
+          color: #f8fafc;
+        }
+
         .ts-del-gift-badge span {
           font-size: 0.85rem;
           color: #6b7280;
           line-height: 1.45;
           display: block;
+        }
+
+        body.ts-dark .ts-del-gift-badge span {
+          color: #94a3b8;
         }
 
         /* ZONES GRID */
@@ -204,6 +241,13 @@ const Delivery = () => {
           display: flex;
           flex-direction: column;
           justify-content: space-between;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-zone-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
         }
 
         .ts-del-zone-top {
@@ -232,11 +276,21 @@ const Delivery = () => {
           border: 1px solid #e2e8f0;
         }
 
+        body.ts-dark .ts-del-zone-tag {
+          background: #0f172a;
+          color: #cbd5e1;
+          border-color: rgba(148, 163, 184, 0.2);
+        }
+
         .ts-del-zone-card h2 {
           margin: 0 0 14px;
           font-size: 1.22rem;
           font-weight: 800;
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-del-zone-card h2 {
+          color: #f8fafc;
         }
 
         .ts-del-zone-meta {
@@ -249,6 +303,11 @@ const Delivery = () => {
           margin-bottom: 14px;
         }
 
+        body.ts-dark .ts-del-zone-meta {
+          border-top-color: rgba(148, 163, 184, 0.14);
+          border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-del-zone-row {
           display: flex;
           align-items: center;
@@ -257,9 +316,17 @@ const Delivery = () => {
           color: #4b5563;
         }
 
+        body.ts-dark .ts-del-zone-row {
+          color: #94a3b8;
+        }
+
         .ts-del-zone-row strong {
           color: #1e1b4b;
           font-weight: 800;
+        }
+
+        body.ts-dark .ts-del-zone-row strong {
+          color: #f8fafc;
         }
 
         .ts-del-zone-note {
@@ -277,6 +344,13 @@ const Delivery = () => {
           border: 1px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 12px 32px rgba(30, 27, 75, 0.04);
           margin-bottom: 56px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-steps-box {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
         }
 
         .ts-del-sec-head {
@@ -300,6 +374,10 @@ const Delivery = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-del-sec-title {
+          color: #f8fafc;
+        }
+
         .ts-del-steps-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
@@ -311,6 +389,12 @@ const Delivery = () => {
           border-radius: 22px;
           padding: 26px 24px;
           border: 1px solid #e2e8f0;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-step {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.16);
         }
 
         .ts-del-step-num {
@@ -327,6 +411,10 @@ const Delivery = () => {
           margin-bottom: 16px;
         }
 
+        body.ts-dark .ts-del-step-num {
+          background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        }
+
         .ts-del-step h3 {
           margin: 0 0 8px;
           font-size: 1.08rem;
@@ -334,11 +422,19 @@ const Delivery = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-del-step h3 {
+          color: #f8fafc;
+        }
+
         .ts-del-step p {
           margin: 0;
           font-size: 0.91rem;
           line-height: 1.6;
           color: #6b7280;
+        }
+
+        body.ts-dark .ts-del-step p {
+          color: #94a3b8;
         }
 
         /* FAQ ACCORDION */
@@ -354,6 +450,11 @@ const Delivery = () => {
           border-radius: 28px;
           padding: 34px 30px;
           color: #ffffff;
+        }
+
+        body.ts-dark .ts-del-faq-side {
+          background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+          border: 1px solid rgba(129, 140, 248, 0.24);
         }
 
         .ts-del-faq-side h3 {
@@ -395,6 +496,13 @@ const Delivery = () => {
           border: 1px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 8px 22px rgba(30, 27, 75, 0.04);
           overflow: hidden;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-del-faq-item {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
         }
 
         .ts-del-faq-trigger {
@@ -413,6 +521,10 @@ const Delivery = () => {
           cursor: pointer;
         }
 
+        body.ts-dark .ts-del-faq-trigger {
+          color: #f8fafc;
+        }
+
         .ts-del-faq-chevron {
           color: #ff6f61;
           flex-shrink: 0;
@@ -429,6 +541,10 @@ const Delivery = () => {
           line-height: 1.65;
           color: #4b5563;
           margin: 0;
+        }
+
+        body.ts-dark .ts-del-faq-answer {
+          color: #94a3b8;
         }
 
         @media (max-width: 980px) {
@@ -458,16 +574,10 @@ const Delivery = () => {
           <div>
             <div className="ts-del-pill">
               <Sparkles size={15} />
-              <span>Yetkazib berish va to‘lov</span>
+              <span>{t("delivery.pill")}</span>
             </div>
-            <h1 className="ts-del-title">
-              Buyurtmangizni tez va ehtiyotkorlik bilan yetkazamiz
-            </h1>
-            <p className="ts-del-subtitle">
-              Farzandingiz sovg‘ani uzoq kutmasligi uchun Toshkent shahri va
-              barcha viloyatlarga qulay yetkazib berish tizimini yo‘lga
-              qo‘yganmiz.
-            </p>
+            <h1 className="ts-del-title">{t("delivery.title")}</h1>
+            <p className="ts-del-subtitle">{t("delivery.subtitle")}</p>
           </div>
 
           <div className="ts-del-gift-badge">
@@ -475,18 +585,15 @@ const Delivery = () => {
               <Gift size={26} />
             </div>
             <div>
-              <strong>Bepul sovg‘a qadoqlash</strong>
-              <span>
-                Har bir buyurtma bayramona lenta va tabrik kartochkasi bilan
-                bezatiladi.
-              </span>
+              <strong>{t("delivery.giftTitle")}</strong>
+              <span>{t("delivery.giftSub")}</span>
             </div>
           </div>
         </motion.section>
 
         {/* DELIVERY ZONES */}
-        <section className="ts-del-zones" aria-label="Yetkazib berish tariflari">
-          {DELIVERY_ZONES.map((zone, idx) => {
+        <section className="ts-del-zones" aria-label={t("delivery.pill")}>
+          {deliveryZones.map((zone, idx) => {
             const Icon = zone.icon;
             return (
               <motion.div
@@ -512,14 +619,28 @@ const Delivery = () => {
 
                   <div className="ts-del-zone-meta">
                     <div className="ts-del-zone-row">
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                        <Clock size={15} color="#6366f1" /> Muddati:
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <Clock size={15} color="#6366f1" />{" "}
+                        {t("delivery.timeLabel")}
                       </span>
                       <strong>{zone.time}</strong>
                     </div>
                     <div className="ts-del-zone-row">
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                        <CreditCard size={15} color="#ff6f61" /> Narxi:
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <CreditCard size={15} color="#ff6f61" />{" "}
+                        {t("delivery.priceLabel")}
                       </span>
                       <strong>{zone.price}</strong>
                     </div>
@@ -535,12 +656,12 @@ const Delivery = () => {
         {/* HOW IT WORKS */}
         <section className="ts-del-steps-box">
           <div className="ts-del-sec-head">
-            <span className="ts-del-sec-tag">Jarayon qanday ishlaydi?</span>
-            <h2 className="ts-del-sec-title">3 oddiy qadamda xarid</h2>
+            <span className="ts-del-sec-tag">{t("delivery.howTag")}</span>
+            <h2 className="ts-del-sec-title">{t("delivery.howTitle")}</h2>
           </div>
 
           <div className="ts-del-steps-grid">
-            {STEPS.map((step, idx) => (
+            {steps.map((step, idx) => (
               <motion.div
                 key={step.num}
                 className="ts-del-step"
@@ -558,22 +679,26 @@ const Delivery = () => {
         </section>
 
         {/* FAQ SECTION */}
-        <section className="ts-del-faq-layout" aria-label="Ko'p beriladigan savollar">
+        <section
+          className="ts-del-faq-layout"
+          aria-label={t("delivery.faqTitle")}
+        >
           <div className="ts-del-faq-side">
-            <PackageCheck size={34} color="#ff8a5b" style={{ marginBottom: "14px" }} />
-            <h3>Ko‘p beriladigan savollar</h3>
-            <p>
-              Yetkazib berish vaqti, to‘lov turlari yoki maxsus buyurtmalar
-              bo‘yicha qo‘shimcha savolingiz bo‘lsa, biz bilan bog‘laning.
-            </p>
+            <PackageCheck
+              size={34}
+              color="#ff8a5b"
+              style={{ marginBottom: "14px" }}
+            />
+            <h3>{t("delivery.faqTitle")}</h3>
+            <p>{t("delivery.faqDesc")}</p>
             <Link to="/contact" className="ts-del-faq-btn">
-              <span>Savol yo‘llash</span>
+              <span>{t("delivery.faqBtn")}</span>
               <ArrowRight size={17} />
             </Link>
           </div>
 
           <div className="ts-del-faq-list">
-            {FAQS.map((item, idx) => {
+            {faqs.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
                 <div key={item.question} className="ts-del-faq-item">
@@ -586,7 +711,9 @@ const Delivery = () => {
                     <span>{item.question}</span>
                     <ChevronDown
                       size={20}
-                      className={`ts-del-faq-chevron ${isOpen ? "is-open" : ""}`}
+                      className={`ts-del-faq-chevron ${
+                        isOpen ? "is-open" : ""
+                      }`}
                     />
                   </button>
 

@@ -13,7 +13,7 @@ import {
 import { useToys } from "../context/ToyContext";
 
 const Footer = () => {
-  const { isAdmin, openLoginModal } = useToys();
+  const { isAdmin, openLoginModal, t } = useToys();
 
   return (
     <>
@@ -24,6 +24,12 @@ const Footer = () => {
           margin-top: 80px;
           position: relative;
           overflow: hidden;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-footer {
+          background: linear-gradient(180deg, #090d16 0%, #050811 100%);
+          border-top: 1px solid rgba(148, 163, 184, 0.14);
         }
 
         .ts-footer-glow {
@@ -246,44 +252,41 @@ const Footer = () => {
                   Toy<span className="accent">Shop</span>
                 </span>
               </Link>
-              <p className="ts-footer-desc">
-                Bolalarning tasavvurini, mantiqiy fikrlashini va quvonchini
-                oshiruvchi ekologik toza hamda zamonaviy o‘yinchoqlar olami.
-              </p>
+              <p className="ts-footer-desc">{t("footer.desc")}</p>
               <div className="ts-footer-badges">
-                <span className="ts-footer-badge">100% Xavfsiz material</span>
-                <span className="ts-footer-badge">Montessori</span>
-                <span className="ts-footer-badge">Sertifikatlangan</span>
+                <span className="ts-footer-badge">{t("footer.b1")}</span>
+                <span className="ts-footer-badge">{t("footer.b2")}</span>
+                <span className="ts-footer-badge">{t("footer.b3")}</span>
               </div>
             </div>
 
             {/* Sahifalar ustuni */}
             <div>
-              <h4 className="ts-footer-col-title">Sahifalar</h4>
+              <h4 className="ts-footer-col-title">{t("footer.pagesCol")}</h4>
               <ul className="ts-footer-links">
                 <li>
                   <Link to="/" className="ts-footer-link">
-                    Bosh sahifa
+                    {t("nav.home")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/catalog" className="ts-footer-link">
-                    O‘yinchoqlar katalogi
+                    {t("nav.catalog")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/about" className="ts-footer-link">
-                    Biz haqimizda
+                    {t("nav.about")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/delivery" className="ts-footer-link">
-                    Yetkazib berish
+                    {t("nav.delivery")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/contact" className="ts-footer-link">
-                    Bog‘lanish
+                    {t("nav.contact")}
                   </Link>
                 </li>
               </ul>
@@ -291,26 +294,26 @@ const Footer = () => {
 
             {/* Xizmatlar ustuni */}
             <div>
-              <h4 className="ts-footer-col-title">Mijozlar uchun</h4>
+              <h4 className="ts-footer-col-title">{t("footer.custCol")}</h4>
               <ul className="ts-footer-links">
                 <li>
                   <Link to="/catalog" className="ts-footer-link">
-                    Yangi kolleksiya <ArrowUpRight size={14} />
+                    {t("footer.newCol")} <ArrowUpRight size={14} />
                   </Link>
                 </li>
                 <li>
                   <Link to="/delivery" className="ts-footer-link">
-                    Bepul sovg‘a qadoqlash
+                    {t("footer.freeGift")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/about" className="ts-footer-link">
-                    Sifat kafolati
+                    {t("footer.qualityGuarantee")}
                   </Link>
                 </li>
                 <li>
                   <Link to="/contact" className="ts-footer-link">
-                    Maslahat olish
+                    {t("footer.getAdvice")}
                   </Link>
                 </li>
               </ul>
@@ -318,25 +321,27 @@ const Footer = () => {
 
             {/* Aloqa va Admin ustuni */}
             <div>
-              <h4 className="ts-footer-col-title">Aloqa ma’lumotlari</h4>
+              <h4 className="ts-footer-col-title">{t("footer.contactCol")}</h4>
               <div className="ts-footer-contact-list">
                 <div className="ts-footer-contact-item">
                   <MapPin size={18} className="ts-footer-contact-icon" />
-                  <span>Toshkent sh., Shayxontohur tumani, Navoiy ko‘chasi 24</span>
+                  <span>
+                    {t("contact.c1L1")}, {t("contact.c1L2")}
+                  </span>
                 </div>
                 <div className="ts-footer-contact-item">
                   <Phone size={18} className="ts-footer-contact-icon" />
-                  <span>+998 (90) 123-45-67</span>
+                  <span>{t("contact.c2L1")}</span>
                 </div>
                 <div className="ts-footer-contact-item">
                   <Clock size={18} className="ts-footer-contact-icon" />
-                  <span>Har kuni: 09:00 — 21:00</span>
+                  <span>{t("contact.c3L1")}</span>
                 </div>
 
                 {isAdmin ? (
                   <Link to="/admin" className="ts-footer-admin-btn">
                     <ShieldCheck size={16} />
-                    <span>Admin Panelga o‘tish</span>
+                    <span>{t("footer.goAdmin")}</span>
                   </Link>
                 ) : (
                   <button
@@ -345,7 +350,7 @@ const Footer = () => {
                     onClick={openLoginModal}
                   >
                     <ShieldCheck size={16} />
-                    <span>Boshqaruv paneli</span>
+                    <span>{t("footer.controlPanel")}</span>
                   </button>
                 )}
               </div>
@@ -353,9 +358,12 @@ const Footer = () => {
           </div>
 
           <div className="ts-footer-bottom">
-            <span>© {new Date().getFullYear()} ToyShop. Barcha huquqlar himoyalangan.</span>
+            <span>
+              © {new Date().getFullYear()} {t("footer.rights")}
+            </span>
             <span className="ts-footer-made">
-              Bolalar quvonchi uchun <Heart size={15} color="#ff6f61" fill="#ff6f61" /> bilan yaratilgan
+              {t("footer.madeWith")}{" "}
+              <Heart size={15} color="#ff6f61" fill="#ff6f61" />
             </span>
           </div>
         </div>

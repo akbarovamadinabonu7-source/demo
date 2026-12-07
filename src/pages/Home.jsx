@@ -17,48 +17,56 @@ import {
 } from "lucide-react";
 import { useToys } from "../context/ToyContext";
 
-const FEATURES = [
-  {
-    icon: ShieldCheck,
-    title: "Ekologik va xavfsiz",
-    desc: "Tabiiy yog‘och, gipoallergen paxta va bolalar salomatligi uchun bezarar bo‘yoqlardan tayyorlangan.",
-    color: "#10b981",
-    bg: "#ecfdf5",
-  },
-  {
-    icon: Sparkles,
-    title: "Rivojlantiruvchi dizayn",
-    desc: "Montessori va STEM metodikasi asosida bolaning mantiqiy fikrlashi hamda motorikasini oshiradi.",
-    color: "#6366f1",
-    bg: "#eef2ff",
-  },
-  {
-    icon: Truck,
-    title: "Tezkor yetkazib berish",
-    desc: "Toshkent bo‘ylab kun davomida, viloyatlarga esa 1–2 ish kuni ichida ehtiyotkorlik bilan yetkaziladi.",
-    color: "#ff6f61",
-    bg: "#fff1f0",
-  },
-  {
-    icon: Gift,
-    title: "Bepul sovg‘a qadoqlash",
-    desc: "Har bir buyurtma bayramona lentalar va tabrik otkritkasi bilan bepul bezatib beriladi.",
-    color: "#f59e0b",
-    bg: "#fffbeb",
-  },
-];
-
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("uz-UZ").format(price) + " so‘m";
-
 const Home = () => {
-  const { toys, cart, addToCart, openCart } = useToys();
-  const [selectedToy, setSelectedToy] = useState(null);
+  const {
+    toys,
+    cart,
+    addToCart,
+    openCart,
+    t,
+    getLocalizedToy,
+    formatPrice,
+  } = useToys();
 
-  const featuredToys = toys.slice(0, 4);
+  const [selectedToyId, setSelectedToyId] = useState(null);
+
+  const features = [
+    {
+      icon: ShieldCheck,
+      title: t("home.f1Title"),
+      desc: t("home.f1Desc"),
+      color: "#10b981",
+      bg: "rgba(16, 185, 129, 0.14)",
+    },
+    {
+      icon: Sparkles,
+      title: t("home.f2Title"),
+      desc: t("home.f2Desc"),
+      color: "#6366f1",
+      bg: "rgba(99, 102, 241, 0.14)",
+    },
+    {
+      icon: Truck,
+      title: t("home.f3Title"),
+      desc: t("home.f3Desc"),
+      color: "#ff6f61",
+      bg: "rgba(255, 111, 97, 0.14)",
+    },
+    {
+      icon: Gift,
+      title: t("home.f4Title"),
+      desc: t("home.f4Desc"),
+      color: "#f59e0b",
+      bg: "rgba(245, 158, 11, 0.14)",
+    },
+  ];
+
+  const featuredToys = toys.slice(0, 4).map((toy) => getLocalizedToy(toy));
+  const rawSelectedToy = toys.find((item) => item.id === selectedToyId) || null;
+  const selectedToy = rawSelectedToy ? getLocalizedToy(rawSelectedToy) : null;
 
   const getItemQtyInCart = (id) => {
     const found = cart.find((item) => item.id === id);
@@ -120,13 +128,23 @@ const Home = () => {
           margin-bottom: 20px;
         }
 
+        body.ts-dark .ts-hero-pill {
+          background: rgba(255, 111, 97, 0.16);
+          border-color: rgba(255, 111, 97, 0.35);
+          color: #fda4af;
+        }
+
         .ts-hero-title {
           margin: 0 0 20px;
           font-size: clamp(2.25rem, 4.3vw, 3.6rem);
           font-weight: 900;
-          line-height: 1.12;
+          line-height: 1.14;
           color: #1e1b4b;
           letter-spacing: -0.03em;
+        }
+
+        body.ts-dark .ts-hero-title {
+          color: #f8fafc;
         }
 
         .ts-hero-title span.highlight {
@@ -141,6 +159,10 @@ const Home = () => {
           line-height: 1.7;
           color: #4b5563;
           max-width: 540px;
+        }
+
+        body.ts-dark .ts-hero-desc {
+          color: #94a3b8;
         }
 
         .ts-hero-actions {
@@ -194,12 +216,27 @@ const Home = () => {
           background: #f8fafc;
         }
 
+        body.ts-dark .ts-btn-secondary {
+          background: #1e293b;
+          color: #f8fafc;
+          border-color: rgba(148, 163, 184, 0.22);
+        }
+
+        body.ts-dark .ts-btn-secondary:hover {
+          background: #334155;
+          border-color: rgba(148, 163, 184, 0.4);
+        }
+
         .ts-hero-stats {
           display: flex;
           align-items: center;
           gap: 28px;
           padding-top: 24px;
           border-top: 1px solid rgba(30, 27, 75, 0.08);
+        }
+
+        body.ts-dark .ts-hero-stats {
+          border-top-color: rgba(148, 163, 184, 0.16);
         }
 
         .ts-stat-item strong {
@@ -209,10 +246,18 @@ const Home = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-stat-item strong {
+          color: #f8fafc;
+        }
+
         .ts-stat-item span {
           font-size: 0.85rem;
           color: #6b7280;
           font-weight: 500;
+        }
+
+        body.ts-dark .ts-stat-item span {
+          color: #94a3b8;
         }
 
         /* HERO VISUAL */
@@ -229,6 +274,12 @@ const Home = () => {
           padding: 14px;
           box-shadow: 0 28px 60px rgba(30, 27, 75, 0.14);
           border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        body.ts-dark .ts-hero-card-main {
+          background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+          border-color: rgba(148, 163, 184, 0.2);
+          box-shadow: 0 28px 60px rgba(2, 6, 23, 0.55);
         }
 
         .ts-hero-card-main img {
@@ -250,6 +301,12 @@ const Home = () => {
           display: flex;
           align-items: center;
           gap: 10px;
+        }
+
+        body.ts-dark .ts-floating-badge {
+          background: rgba(30, 41, 59, 0.94);
+          border-color: rgba(148, 163, 184, 0.22);
+          box-shadow: 0 16px 36px rgba(2, 6, 23, 0.5);
         }
 
         .ts-floating-top {
@@ -278,9 +335,17 @@ const Home = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-floating-text strong {
+          color: #f8fafc;
+        }
+
         .ts-floating-text span {
           font-size: 0.78rem;
           color: #6b7280;
+        }
+
+        body.ts-dark .ts-floating-text span {
+          color: #94a3b8;
         }
 
         /* SECTIONS COMMON */
@@ -317,6 +382,10 @@ const Home = () => {
           letter-spacing: -0.02em;
         }
 
+        body.ts-dark .ts-section-title {
+          color: #f8fafc;
+        }
+
         /* FEATURES GRID */
         .ts-features-grid {
           display: grid;
@@ -330,7 +399,13 @@ const Home = () => {
           padding: 26px 22px;
           border: 1px solid rgba(30, 27, 75, 0.07);
           box-shadow: 0 10px 28px rgba(30, 27, 75, 0.04);
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
+          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        body.ts-dark .ts-feature-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.14);
+          box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
         }
 
         .ts-feature-card:hover {
@@ -355,11 +430,19 @@ const Home = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-feature-card h3 {
+          color: #f8fafc;
+        }
+
         .ts-feature-card p {
           margin: 0;
           font-size: 0.91rem;
           line-height: 1.6;
           color: #6b7280;
+        }
+
+        body.ts-dark .ts-feature-card p {
+          color: #94a3b8;
         }
 
         /* FEATURED TOYS GRID */
@@ -377,7 +460,13 @@ const Home = () => {
           box-shadow: 0 12px 30px rgba(30, 27, 75, 0.05);
           display: flex;
           flex-direction: column;
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
+          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        body.ts-dark .ts-toy-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
         }
 
         .ts-toy-card:hover {
@@ -390,6 +479,10 @@ const Home = () => {
           height: 220px;
           overflow: hidden;
           background: #f3f4f6;
+        }
+
+        body.ts-dark .ts-toy-img-wrap {
+          background: #0f172a;
         }
 
         .ts-toy-img-wrap img {
@@ -437,8 +530,13 @@ const Home = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-toy-quick-btn {
+          background: rgba(15, 23, 42, 0.88);
+          color: #f8fafc;
+        }
+
         .ts-toy-quick-btn:hover {
-          background: #1e1b4b;
+          background: #ff6f61;
           color: #ffffff;
         }
 
@@ -456,6 +554,10 @@ const Home = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-toy-title {
+          color: #f8fafc;
+        }
+
         .ts-toy-desc {
           margin: 0 0 18px;
           font-size: 0.88rem;
@@ -468,12 +570,20 @@ const Home = () => {
           flex: 1;
         }
 
+        body.ts-dark .ts-toy-desc {
+          color: #94a3b8;
+        }
+
         .ts-toy-footer {
           display: flex;
           flex-direction: column;
           gap: 12px;
           padding-top: 14px;
           border-top: 1px solid #f1f5f9;
+        }
+
+        body.ts-dark .ts-toy-footer {
+          border-top-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-toy-price-row {
@@ -527,6 +637,11 @@ const Home = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-toy-detail-btn {
+          background: rgba(99, 102, 241, 0.18);
+          color: #a5b4fc;
+        }
+
         .ts-toy-detail-btn:hover {
           background: #4f46e5;
           color: #ffffff;
@@ -546,6 +661,11 @@ const Home = () => {
           position: relative;
           overflow: hidden;
           box-shadow: 0 24px 50px rgba(30, 27, 75, 0.22);
+        }
+
+        body.ts-dark .ts-cta-banner {
+          background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+          border: 1px solid rgba(129, 140, 248, 0.24);
         }
 
         .ts-cta-content {
@@ -580,6 +700,10 @@ const Home = () => {
           padding: 20px;
         }
 
+        body.ts-dark .ts-qv-backdrop {
+          background: rgba(2, 6, 23, 0.76);
+        }
+
         .ts-qv-modal {
           position: relative;
           width: 100%;
@@ -590,6 +714,12 @@ const Home = () => {
           display: grid;
           grid-template-columns: 1fr 1fr;
           box-shadow: 0 25px 60px rgba(15, 23, 42, 0.28);
+        }
+
+        body.ts-dark .ts-qv-modal {
+          background: #1e293b;
+          border: 1px solid rgba(148, 163, 184, 0.2);
+          box-shadow: 0 28px 65px rgba(2, 6, 23, 0.65);
         }
 
         .ts-qv-img {
@@ -607,6 +737,28 @@ const Home = () => {
           gap: 16px;
         }
 
+        .ts-qv-title {
+          margin: 0 0 10px;
+          font-size: 1.35rem;
+          font-weight: 800;
+          color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-qv-title {
+          color: #f8fafc;
+        }
+
+        .ts-qv-desc {
+          margin: 0;
+          font-size: 0.93rem;
+          line-height: 1.65;
+          color: #4b5563;
+        }
+
+        body.ts-dark .ts-qv-desc {
+          color: #cbd5e1;
+        }
+
         .ts-qv-close {
           position: absolute;
           top: 14px;
@@ -622,6 +774,11 @@ const Home = () => {
           justify-content: center;
           cursor: pointer;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        body.ts-dark .ts-qv-close {
+          background: rgba(15, 23, 42, 0.88);
+          color: #f8fafc;
         }
 
         .ts-qv-actions {
@@ -682,42 +839,39 @@ const Home = () => {
           >
             <div className="ts-hero-pill">
               <Sparkles size={16} />
-              <span>Yangi 2026 Montessori &amp; STEM kolleksiyasi</span>
+              <span>{t("home.pill")}</span>
             </div>
 
             <h1 className="ts-hero-title">
-              Har bir o‘yinchoqda{" "}
-              <span className="highlight">sehrli bolalik</span> quvonchi
+              {t("home.titleStart")}{" "}
+              <span className="highlight">{t("home.titleHighlight")}</span>{" "}
+              {t("home.titleEnd")}
             </h1>
 
-            <p className="ts-hero-desc">
-              ToyShop — farzandingizning tasavvuri, ijodkorligi va mantiqiy
-              fikrlashini rivojlantiruvchi ekologik toza hamda sifatli
-              o‘yinchoqlar do‘koni.
-            </p>
+            <p className="ts-hero-desc">{t("home.desc")}</p>
 
             <div className="ts-hero-actions">
               <Link to="/catalog" className="ts-btn-primary">
-                <span>Katalogni ko‘rish</span>
+                <span>{t("home.ctaCatalog")}</span>
                 <ArrowRight size={19} />
               </Link>
               <Link to="/about" className="ts-btn-secondary">
-                <span>Biz haqimizda</span>
+                <span>{t("home.ctaAbout")}</span>
               </Link>
             </div>
 
             <div className="ts-hero-stats">
               <div className="ts-stat-item">
                 <strong>{toys.length}+</strong>
-                <span>Saralangan o‘yinchoqlar</span>
+                <span>{t("home.statToys")}</span>
               </div>
               <div className="ts-stat-item">
                 <strong>4.9 ★</strong>
-                <span>Ota-onalar bahosi</span>
+                <span>{t("home.statRating")}</span>
               </div>
               <div className="ts-stat-item">
-                <strong>24 soat</strong>
-                <span>Tezkor yetkazish</span>
+                <strong>24h</strong>
+                <span>{t("home.statDelivery")}</span>
               </div>
             </div>
           </motion.div>
@@ -731,7 +885,7 @@ const Home = () => {
             <div className="ts-hero-card-main">
               <img
                 src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1000&q=85"
-                alt="ToyShop Montessori o'yinchoqlari"
+                alt="ToyShop Montessori"
               />
             </div>
 
@@ -742,13 +896,16 @@ const Home = () => {
             >
               <div
                 className="ts-floating-icon"
-                style={{ background: "#ecfdf5", color: "#10b981" }}
+                style={{
+                  background: "rgba(16, 185, 129, 0.16)",
+                  color: "#10b981",
+                }}
               >
                 <ShieldCheck size={20} />
               </div>
               <div className="ts-floating-text">
-                <strong>Sertifikatlangan sifat</strong>
-                <span>Tabiiy yog‘och va paxta</span>
+                <strong>{t("home.badgeCertTitle")}</strong>
+                <span>{t("home.badgeCertSub")}</span>
               </div>
             </motion.div>
 
@@ -759,13 +916,16 @@ const Home = () => {
             >
               <div
                 className="ts-floating-icon"
-                style={{ background: "#fffbeb", color: "#f59e0b" }}
+                style={{
+                  background: "rgba(245, 158, 11, 0.16)",
+                  color: "#f59e0b",
+                }}
               >
                 <Star size={20} fill="#f59e0b" />
               </div>
               <div className="ts-floating-text">
-                <strong>5 000+ mamnun oila</strong>
-                <span>Butun O‘zbekiston bo‘ylab</span>
+                <strong>{t("home.badgeFamilyTitle")}</strong>
+                <span>{t("home.badgeFamilySub")}</span>
               </div>
             </motion.div>
           </motion.div>
@@ -775,15 +935,13 @@ const Home = () => {
         <section className="ts-section">
           <div className="ts-section-head">
             <div>
-              <span className="ts-section-tag">Nega aynan ToyShop?</span>
-              <h2 className="ts-section-title">
-                Bolalar uchun eng yaxshisini tanlaymiz
-              </h2>
+              <span className="ts-section-tag">{t("home.whyTag")}</span>
+              <h2 className="ts-section-title">{t("home.whyTitle")}</h2>
             </div>
           </div>
 
           <div className="ts-features-grid">
-            {FEATURES.map((item, idx) => {
+            {features.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <motion.div
@@ -812,11 +970,13 @@ const Home = () => {
         <section className="ts-section">
           <div className="ts-section-head">
             <div>
-              <span className="ts-section-tag">Top kolleksiya</span>
-              <h2 className="ts-section-title">Mashhur o‘yinchoqlar</h2>
+              <span className="ts-section-tag">{t("home.topTag")}</span>
+              <h2 className="ts-section-title">{t("home.topTitle")}</h2>
             </div>
             <Link to="/catalog" className="ts-btn-secondary">
-              <span>Barchasini ko‘rish ({toys.length})</span>
+              <span>
+                {t("home.viewAll")} ({toys.length})
+              </span>
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -844,14 +1004,14 @@ const Home = () => {
                     />
                     {qtyInCart > 0 && (
                       <span className="ts-toy-in-cart-pill">
-                        <Check size={13} /> Savatchada: {qtyInCart}
+                        <Check size={13} /> {t("home.inCart")}: {qtyInCart}
                       </span>
                     )}
                     <button
                       type="button"
                       className="ts-toy-quick-btn"
-                      onClick={() => setSelectedToy(toy)}
-                      title="Tezkor ko‘rish"
+                      onClick={() => setSelectedToyId(toy.id)}
+                      title={t("home.details")}
                     >
                       <Eye size={17} />
                     </button>
@@ -874,14 +1034,14 @@ const Home = () => {
                           whileTap={{ scale: 0.96 }}
                         >
                           <ShoppingBag size={15} />
-                          <span>Savatchaga</span>
+                          <span>{t("home.addToCart")}</span>
                         </motion.button>
                         <button
                           type="button"
                           className="ts-toy-detail-btn"
-                          onClick={() => setSelectedToy(toy)}
+                          onClick={() => setSelectedToyId(toy.id)}
                         >
-                          Batafsil
+                          {t("home.details")}
                         </button>
                       </div>
                     </div>
@@ -902,15 +1062,12 @@ const Home = () => {
             transition={{ duration: 0.5 }}
           >
             <div className="ts-cta-content">
-              <h2>Farzandingiz yoshiga mos sovg‘a tanlashga qiynalyapsizmi?</h2>
-              <p>
-                Mutaxassislarimiz bolaning yoshi va qiziqishlariga qarab eng
-                foydali o‘yinchoqni tanlashda bepul yordam berishadi.
-              </p>
+              <h2>{t("home.ctaBannerTitle")}</h2>
+              <p>{t("home.ctaBannerDesc")}</p>
             </div>
             <Link to="/contact" className="ts-btn-primary">
               <PhoneCall size={18} />
-              <span>Bepul maslahat olish</span>
+              <span>{t("home.ctaBannerBtn")}</span>
             </Link>
           </motion.div>
         </section>
@@ -923,7 +1080,7 @@ const Home = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedToy(null)}
+              onClick={() => setSelectedToyId(null)}
             >
               <motion.div
                 className="ts-qv-modal"
@@ -935,8 +1092,8 @@ const Home = () => {
                 <button
                   type="button"
                   className="ts-qv-close"
-                  onClick={() => setSelectedToy(null)}
-                  aria-label="Yopish"
+                  onClick={() => setSelectedToyId(null)}
+                  aria-label="Close"
                 >
                   <X size={18} />
                 </button>
@@ -963,18 +1120,9 @@ const Home = () => {
                         marginBottom: "8px",
                       }}
                     >
-                      <CheckCircle2 size={15} /> Sotuvda mavjud
+                      <CheckCircle2 size={15} /> {t("home.inStock")}
                     </span>
-                    <h3
-                      style={{
-                        margin: "0 0 10px",
-                        fontSize: "1.35rem",
-                        fontWeight: 800,
-                        color: "#1e1b4b",
-                      }}
-                    >
-                      {selectedToy.name}
-                    </h3>
+                    <h3 className="ts-qv-title">{selectedToy.name}</h3>
                     <p
                       style={{
                         margin: "0 0 16px",
@@ -985,16 +1133,7 @@ const Home = () => {
                     >
                       {formatPrice(selectedToy.price)}
                     </p>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: "0.93rem",
-                        lineHeight: 1.65,
-                        color: "#4b5563",
-                      }}
-                    >
-                      {selectedToy.description}
-                    </p>
+                    <p className="ts-qv-desc">{selectedToy.description}</p>
                   </div>
 
                   <div className="ts-qv-actions">
@@ -1005,12 +1144,12 @@ const Home = () => {
                       whileTap={{ scale: 0.97 }}
                       onClick={() => {
                         addToCart(selectedToy);
-                        setSelectedToy(null);
+                        setSelectedToyId(null);
                         openCart();
                       }}
                     >
                       <ShoppingBag size={18} />
-                      <span>Savatchaga qo‘shish</span>
+                      <span>{t("home.addAndOpenCart")}</span>
                     </motion.button>
 
                     {getItemQtyInCart(selectedToy.id) > 0 && (
@@ -1024,13 +1163,13 @@ const Home = () => {
                           fontSize: "0.9rem",
                         }}
                         onClick={() => {
-                          setSelectedToy(null);
+                          setSelectedToyId(null);
                           openCart();
                         }}
                       >
                         <span>
-                          Savatchani ochish ({getItemQtyInCart(selectedToy.id)}{" "}
-                          dona)
+                          {t("home.openCartBtn")} (
+                          {getItemQtyInCart(selectedToy.id)} {t("home.pcs")})
                         </span>
                       </button>
                     )}

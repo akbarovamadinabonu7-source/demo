@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -26,38 +26,9 @@ import { useToys, FREE_DELIVERY_THRESHOLD } from "../context/ToyContext";
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80";
 
-const DELIVERY_OPTIONS = [
-  {
-    id: "tashkent",
-    label: "Toshkent shahri",
-    sub: "300 000 so‘mdan bepul",
-    icon: Truck,
-  },
-  {
-    id: "region",
-    label: "Viloyatlar",
-    sub: "35 000 so‘m",
-    icon: MapPin,
-  },
-  {
-    id: "pickup",
-    label: "Olib ketish",
-    sub: "Bepul (Navoiy 24)",
-    icon: Store,
-  },
-];
-
-const PAYMENT_METHODS = [
-  "Naqd pul (qabul qilishda)",
-  "Uzcard / Humo karta orqali",
-  "Click / Payme ilovasi",
-];
-
-const formatPrice = (price) =>
-  new Intl.NumberFormat("uz-UZ").format(price) + " so‘m";
-
 const CartDrawer = () => {
   const {
+    toys,
     cart,
     isCartOpen,
     closeCart,
@@ -70,17 +41,57 @@ const CartDrawer = () => {
     setGiftWrap,
     cartSummary,
     placeOrder,
+    t,
+    lang,
+    getLocalizedToy,
+    formatPrice,
   } = useToys();
+
+  const paymentMethods = useMemo(
+    () => [t("cart.payCash"), t("cart.payCard"), t("cart.payApp")],
+    [lang]
+  );
+
+  const deliveryOptions = useMemo(
+    () => [
+      {
+        id: "tashkent",
+        label: t("cart.delTashkent"),
+        sub: t("cart.delTashkentSub"),
+        icon: Truck,
+      },
+      {
+        id: "region",
+        label: t("cart.delRegion"),
+        sub: t("cart.delRegionSub"),
+        icon: MapPin,
+      },
+      {
+        id: "pickup",
+        label: t("cart.delPickup"),
+        sub: t("cart.delPickupSub"),
+        icon: Store,
+      },
+    ],
+    [lang]
+  );
 
   const [step, setStep] = useState("cart"); // "cart" | "checkout" | "receipt"
   const [customer, setCustomer] = useState({
     fullName: "",
     phone: "",
     address: "",
-    paymentMethod: PAYMENT_METHODS[0],
+    paymentMethod: paymentMethods[0],
   });
   const [formError, setFormError] = useState("");
   const [completedOrder, setCompletedOrder] = useState(null);
+
+  useEffect(() => {
+    setCustomer((prev) => ({
+      ...prev,
+      paymentMethod: paymentMethods[0],
+    }));
+  }, [paymentMethods]);
 
   useEffect(() => {
     if (isCartOpen && step === "receipt" && cart.length > 0) {
@@ -120,17 +131,17 @@ const CartDrawer = () => {
     e.preventDefault();
 
     if (!customer.fullName.trim()) {
-      setFormError("Iltimos, ism va familiyangizni kiriting.");
+      setFormError(t("cart.errName"));
       return;
     }
 
     if (!customer.phone.trim() || customer.phone.trim().length < 7) {
-      setFormError("Iltimos, telefon raqamingizni to‘liq kiriting.");
+      setFormError(t("cart.errPhone"));
       return;
     }
 
     if (deliveryMethod !== "pickup" && !customer.address.trim()) {
-      setFormError("Iltimos, yetkazib berish manzilini kiriting.");
+      setFormError(t("cart.errAddr"));
       return;
     }
 
@@ -141,9 +152,17 @@ const CartDrawer = () => {
       fullName: "",
       phone: "",
       address: "",
-      paymentMethod: PAYMENT_METHODS[0],
+      paymentMethod: paymentMethods[0],
     });
     setFormError("");
+  };
+
+  const getDisplayItemName = (item) => {
+    const liveToy = toys.find((toyItem) => toyItem.id === item.id);
+    if (liveToy) {
+      return getLocalizedToy(liveToy).name;
+    }
+    return item.name;
   };
 
   const progressPercent = Math.min(
@@ -165,6 +184,10 @@ const CartDrawer = () => {
           justify-content: flex-end;
         }
 
+        body.ts-dark .ts-cart-backdrop {
+          background: rgba(2, 6, 23, 0.74);
+        }
+
         .ts-cart-panel {
           width: 100%;
           max-width: 470px;
@@ -174,6 +197,13 @@ const CartDrawer = () => {
           flex-direction: column;
           box-shadow: -20px 0 55px rgba(15, 23, 42, 0.24);
           overflow: hidden;
+          transition: background 0.25s ease;
+        }
+
+        body.ts-dark .ts-cart-panel {
+          background: #0f172a;
+          border-left: 1px solid rgba(148, 163, 184, 0.16);
+          box-shadow: -24px 0 60px rgba(2, 6, 23, 0.65);
         }
 
         /* HEADER */
@@ -184,6 +214,11 @@ const CartDrawer = () => {
           align-items: center;
           justify-content: space-between;
           background: #fffcf8;
+        }
+
+        body.ts-dark .ts-cd-header {
+          background: #1e293b;
+          border-bottom-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-cd-title-wrap {
@@ -211,10 +246,18 @@ const CartDrawer = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-cd-title-wrap h2 {
+          color: #f8fafc;
+        }
+
         .ts-cd-title-wrap span {
           font-size: 0.8rem;
           color: #6b7280;
           font-weight: 600;
+        }
+
+        body.ts-dark .ts-cd-title-wrap span {
+          color: #94a3b8;
         }
 
         .ts-cd-header-actions {
@@ -233,6 +276,12 @@ const CartDrawer = () => {
           font-weight: 700;
           cursor: pointer;
           transition: all 0.2s ease;
+        }
+
+        body.ts-dark .ts-cd-clear-btn {
+          background: rgba(239, 68, 68, 0.16);
+          border-color: rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
         }
 
         .ts-cd-clear-btn:hover {
@@ -254,6 +303,12 @@ const CartDrawer = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cd-close {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #94a3b8;
+        }
+
         .ts-cd-close:hover {
           background: #fee2e2;
           color: #ef4444;
@@ -267,6 +322,15 @@ const CartDrawer = () => {
           border-bottom: 1px solid rgba(99, 102, 241, 0.1);
         }
 
+        body.ts-dark .ts-cd-progress-box {
+          background: linear-gradient(
+            90deg,
+            rgba(255, 111, 97, 0.12) 0%,
+            rgba(99, 102, 241, 0.14) 100%
+          );
+          border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-cd-progress-text {
           font-size: 0.82rem;
           font-weight: 700;
@@ -275,6 +339,11 @@ const CartDrawer = () => {
           display: flex;
           align-items: center;
           gap: 6px;
+          flex-wrap: wrap;
+        }
+
+        body.ts-dark .ts-cd-progress-text {
+          color: #e2e8f0;
         }
 
         .ts-cd-progress-track {
@@ -282,6 +351,10 @@ const CartDrawer = () => {
           border-radius: 999px;
           background: rgba(30, 27, 75, 0.1);
           overflow: hidden;
+        }
+
+        body.ts-dark .ts-cd-progress-track {
+          background: rgba(148, 163, 184, 0.2);
         }
 
         .ts-cd-progress-fill {
@@ -319,6 +392,10 @@ const CartDrawer = () => {
           margin: 0 auto 16px;
         }
 
+        body.ts-dark .ts-cd-empty-icon {
+          background: rgba(255, 111, 97, 0.16);
+        }
+
         .ts-cd-empty h3 {
           margin: 0 0 8px;
           font-size: 1.25rem;
@@ -326,11 +403,19 @@ const CartDrawer = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-cd-empty h3 {
+          color: #f8fafc;
+        }
+
         .ts-cd-empty p {
           margin: 0 0 22px;
           font-size: 0.92rem;
           color: #6b7280;
           line-height: 1.55;
+        }
+
+        body.ts-dark .ts-cd-empty p {
+          color: #94a3b8;
         }
 
         .ts-cd-browse-btn {
@@ -364,6 +449,11 @@ const CartDrawer = () => {
           border: 1px solid #f1f5f9;
         }
 
+        body.ts-dark .ts-cd-item {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-cd-item-img {
           width: 74px;
           height: 74px;
@@ -392,6 +482,10 @@ const CartDrawer = () => {
           font-weight: 800;
           color: #1e1b4b;
           line-height: 1.35;
+        }
+
+        body.ts-dark .ts-cd-item-top h4 {
+          color: #f1f5f9;
         }
 
         .ts-cd-remove {
@@ -424,6 +518,11 @@ const CartDrawer = () => {
           padding: 3px 6px;
         }
 
+        body.ts-dark .ts-cd-qty-box {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.2);
+        }
+
         .ts-cd-qty-btn {
           width: 24px;
           height: 24px;
@@ -436,6 +535,11 @@ const CartDrawer = () => {
           justify-content: center;
           cursor: pointer;
           transition: all 0.15s ease;
+        }
+
+        body.ts-dark .ts-cd-qty-btn {
+          background: #1e293b;
+          color: #e2e8f0;
         }
 
         .ts-cd-qty-btn:hover {
@@ -451,6 +555,10 @@ const CartDrawer = () => {
           text-align: center;
         }
 
+        body.ts-dark .ts-cd-qty-val {
+          color: #f8fafc;
+        }
+
         .ts-cd-item-total {
           font-size: 0.92rem;
           font-weight: 800;
@@ -464,6 +572,10 @@ const CartDrawer = () => {
           color: #374151;
           margin-bottom: 8px;
           display: block;
+        }
+
+        body.ts-dark .ts-cd-section-label {
+          color: #cbd5e1;
         }
 
         .ts-cd-delivery-grid {
@@ -482,9 +594,19 @@ const CartDrawer = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cd-del-option {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+        }
+
         .ts-cd-del-option.active {
           border-color: #6366f1;
           background: #eef2ff;
+        }
+
+        body.ts-dark .ts-cd-del-option.active {
+          border-color: #818cf8;
+          background: rgba(99, 102, 241, 0.2);
         }
 
         .ts-cd-del-option strong {
@@ -494,11 +616,19 @@ const CartDrawer = () => {
           margin: 5px 0 2px;
         }
 
+        body.ts-dark .ts-cd-del-option strong {
+          color: #f8fafc;
+        }
+
         .ts-cd-del-option span {
           display: block;
           font-size: 0.71rem;
           color: #6b7280;
           line-height: 1.25;
+        }
+
+        body.ts-dark .ts-cd-del-option span {
+          color: #94a3b8;
         }
 
         /* GIFT WRAP TOGGLE */
@@ -514,6 +644,11 @@ const CartDrawer = () => {
           cursor: pointer;
         }
 
+        body.ts-dark .ts-cd-gift-row {
+          background: rgba(245, 158, 11, 0.14);
+          border-color: rgba(251, 191, 36, 0.3);
+        }
+
         .ts-cd-gift-left {
           display: flex;
           align-items: center;
@@ -526,9 +661,17 @@ const CartDrawer = () => {
           color: #92400e;
         }
 
+        body.ts-dark .ts-cd-gift-left strong {
+          color: #fde68a;
+        }
+
         .ts-cd-gift-left span {
           font-size: 0.77rem;
           color: #b45309;
+        }
+
+        body.ts-dark .ts-cd-gift-left span {
+          color: #fcd34d;
         }
 
         .ts-cd-checkbox {
@@ -543,6 +686,11 @@ const CartDrawer = () => {
           padding: 18px 24px 22px;
           border-top: 1px solid #f1f5f9;
           background: #fffcf8;
+        }
+
+        body.ts-dark .ts-cd-footer {
+          background: #1e293b;
+          border-top-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-cd-calc-rows {
@@ -560,12 +708,21 @@ const CartDrawer = () => {
           color: #4b5563;
         }
 
+        body.ts-dark .ts-cd-calc-row {
+          color: #cbd5e1;
+        }
+
         .ts-cd-calc-row.is-total {
           padding-top: 10px;
           border-top: 1px dashed #cbd5e1;
           font-size: 1.08rem;
           font-weight: 800;
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-cd-calc-row.is-total {
+          border-top-color: rgba(148, 163, 184, 0.25);
+          color: #f8fafc;
         }
 
         .ts-cd-calc-row.is-total strong {
@@ -610,6 +767,10 @@ const CartDrawer = () => {
           width: fit-content;
         }
 
+        body.ts-dark .ts-cd-back-link {
+          color: #818cf8;
+        }
+
         .ts-cd-form {
           display: flex;
           flex-direction: column;
@@ -628,6 +789,10 @@ const CartDrawer = () => {
           color: #374151;
         }
 
+        body.ts-dark .ts-cd-field label {
+          color: #e2e8f0;
+        }
+
         .ts-cd-input-wrap {
           position: relative;
           display: flex;
@@ -639,6 +804,10 @@ const CartDrawer = () => {
           left: 13px;
           color: #9ca3af;
           pointer-events: none;
+        }
+
+        body.ts-dark .ts-cd-input-wrap svg {
+          color: #64748b;
         }
 
         .ts-cd-input,
@@ -654,11 +823,23 @@ const CartDrawer = () => {
           font-family: inherit;
         }
 
+        body.ts-dark .ts-cd-input,
+        body.ts-dark .ts-cd-select {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
         .ts-cd-input:focus,
         .ts-cd-select:focus {
           background: #ffffff;
           border-color: #ff6f61;
           box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.12);
+        }
+
+        body.ts-dark .ts-cd-input:focus,
+        body.ts-dark .ts-cd-select:focus {
+          background: #1e293b;
         }
 
         .ts-cd-error {
@@ -674,6 +855,12 @@ const CartDrawer = () => {
           font-weight: 600;
         }
 
+        body.ts-dark .ts-cd-error {
+          background: rgba(239, 68, 68, 0.16);
+          border-color: rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
+        }
+
         /* RECEIPT CARD */
         .ts-cd-receipt {
           background: #f8fafc;
@@ -681,6 +868,11 @@ const CartDrawer = () => {
           border-radius: 22px;
           padding: 24px 20px;
           text-align: center;
+        }
+
+        body.ts-dark .ts-cd-receipt {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.28);
         }
 
         .ts-cd-receipt-icon {
@@ -703,6 +895,10 @@ const CartDrawer = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-cd-receipt h3 {
+          color: #f8fafc;
+        }
+
         .ts-cd-order-num {
           display: inline-block;
           padding: 5px 12px;
@@ -712,6 +908,11 @@ const CartDrawer = () => {
           font-size: 0.82rem;
           font-weight: 800;
           margin-bottom: 14px;
+        }
+
+        body.ts-dark .ts-cd-order-num {
+          background: rgba(99, 102, 241, 0.22);
+          color: #a5b4fc;
         }
 
         .ts-cd-receipt-details {
@@ -728,6 +929,12 @@ const CartDrawer = () => {
           margin-bottom: 18px;
         }
 
+        body.ts-dark .ts-cd-receipt-details {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.18);
+          color: #94a3b8;
+        }
+
         .ts-cd-receipt-row {
           display: flex;
           justify-content: space-between;
@@ -736,6 +943,11 @@ const CartDrawer = () => {
 
         .ts-cd-receipt-row strong {
           color: #1e1b4b;
+          text-align: right;
+        }
+
+        body.ts-dark .ts-cd-receipt-row strong {
+          color: #f1f5f9;
         }
       `}</style>
 
@@ -755,7 +967,7 @@ const CartDrawer = () => {
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 340, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              aria-label="Xarid savatchasi"
+              aria-label={t("cart.title")}
             >
               {/* TOP HEADER */}
               <div className="ts-cd-header">
@@ -769,14 +981,14 @@ const CartDrawer = () => {
                   </div>
                   <div>
                     <h2>
-                      {step === "cart" && "Xarid savatchasi"}
-                      {step === "checkout" && "Buyurtma ma’lumotlari"}
-                      {step === "receipt" && "Buyurtma cheki"}
+                      {step === "cart" && t("cart.title")}
+                      {step === "checkout" && t("cart.checkoutTitle")}
+                      {step === "receipt" && t("cart.receiptTitle")}
                     </h2>
                     <span>
                       {step === "receipt"
-                        ? "Muvaffaqiyatli qabul qilindi"
-                        : `${cartSummary.totalItems} dona mahsulot`}
+                        ? t("cart.receiptSub")
+                        : `${cartSummary.totalItems} ${t("cart.itemsCount")}`}
                     </span>
                   </div>
                 </div>
@@ -788,14 +1000,14 @@ const CartDrawer = () => {
                       className="ts-cd-clear-btn"
                       onClick={clearCart}
                     >
-                      Tozalash
+                      {t("cart.clear")}
                     </button>
                   )}
                   <button
                     type="button"
                     className="ts-cd-close"
                     onClick={handleClose}
-                    aria-label="Savatchani yopish"
+                    aria-label="Yopish"
                   >
                     <X size={18} />
                   </button>
@@ -808,20 +1020,20 @@ const CartDrawer = () => {
                   <div className="ts-cd-progress-text">
                     <Sparkles size={15} color="#ff6f61" />
                     {deliveryMethod === "pickup" ? (
-                      <span>Do‘kondan olib ketish mutlaqo BEPUL!</span>
+                      <span>{t("cart.pickupFree")}</span>
                     ) : deliveryMethod === "region" ? (
-                      <span>Viloyatlarga yetkazib berish: 35 000 so‘m</span>
+                      <span>{t("cart.regionFee")}</span>
                     ) : cartSummary.remainingForFreeDelivery === 0 ? (
-                      <span style={{ color: "#059669" }}>
-                        Tabriklaymiz! Toshkent bo‘yicha yetkazib berish BEPUL!
+                      <span style={{ color: "#10b981" }}>
+                        {t("cart.tashkentFree")}
                       </span>
                     ) : (
                       <span>
-                        Bepul yetkazib berishgacha yana{" "}
+                        {t("cart.freeRemainStart")}{" "}
                         <strong>
                           {formatPrice(cartSummary.remainingForFreeDelivery)}
                         </strong>{" "}
-                        qoldi
+                        {t("cart.freeRemainEnd")}
                       </span>
                     )}
                   </div>
@@ -849,42 +1061,44 @@ const CartDrawer = () => {
                     <div className="ts-cd-receipt-icon">
                       <CheckCircle2 size={30} />
                     </div>
-                    <h3>Buyurtmangiz qabul qilindi!</h3>
+                    <h3>{t("cart.orderAccepted")}</h3>
                     <span className="ts-cd-order-num">
-                      Buyurtma raqami: #{completedOrder.orderNumber}
+                      {t("cart.orderNumLabel")} #{completedOrder.orderNumber}
                     </span>
 
                     <div className="ts-cd-receipt-details">
                       <div className="ts-cd-receipt-row">
-                        <span>Mijoz:</span>
+                        <span>{t("cart.customerLabel")}</span>
                         <strong>{completedOrder.customer.fullName}</strong>
                       </div>
                       <div className="ts-cd-receipt-row">
-                        <span>Telefon:</span>
+                        <span>{t("cart.telLabel")}</span>
                         <strong>{completedOrder.customer.phone}</strong>
                       </div>
                       <div className="ts-cd-receipt-row">
-                        <span>Manzil:</span>
+                        <span>{t("cart.addrLabel")}</span>
                         <strong>{completedOrder.customer.address}</strong>
                       </div>
                       <div className="ts-cd-receipt-row">
-                        <span>To‘lov turi:</span>
+                        <span>{t("cart.payTypeLabel")}</span>
                         <strong>{completedOrder.customer.paymentMethod}</strong>
                       </div>
                       <div className="ts-cd-receipt-row">
-                        <span>Sovg‘a o‘rami:</span>
+                        <span>{t("cart.giftTypeLabel")}</span>
                         <strong>
-                          {completedOrder.giftWrap ? "Ha (Bepul)" : "Yo‘q"}
+                          {completedOrder.giftWrap
+                            ? t("cart.yesFree")
+                            : t("cart.noWord")}
                         </strong>
                       </div>
                       <div
                         className="ts-cd-receipt-row"
                         style={{
                           paddingTop: "8px",
-                          borderTop: "1px dashed #cbd5e1",
+                          borderTop: "1px dashed rgba(148, 163, 184, 0.35)",
                         }}
                       >
-                        <span>Jami to‘lov:</span>
+                        <span>{t("cart.totalLabel")}</span>
                         <strong style={{ color: "#ff6f61", fontSize: "1rem" }}>
                           {formatPrice(completedOrder.total)}
                         </strong>
@@ -896,7 +1110,7 @@ const CartDrawer = () => {
                       className="ts-cd-primary-btn"
                       onClick={handleClose}
                     >
-                      <span>Xaridni davom ettirish</span>
+                      <span>{t("cart.continueShopping")}</span>
                       <ArrowRight size={17} />
                     </button>
                   </motion.div>
@@ -905,17 +1119,14 @@ const CartDrawer = () => {
                     <div className="ts-cd-empty-icon">
                       <ShoppingBag size={34} />
                     </div>
-                    <h3>Savatchangiz hozircha bo‘sh</h3>
-                    <p>
-                      Katalogimizdagi ekologik va rivojlantiruvchi
-                      o‘yinchoqlardan o‘zingizga yoqqanini tanlang.
-                    </p>
+                    <h3>{t("cart.emptyTitle")}</h3>
+                    <p>{t("cart.emptyDesc")}</p>
                     <Link
                       to="/catalog"
                       className="ts-cd-browse-btn"
                       onClick={handleClose}
                     >
-                      <span>Katalogga o‘tish</span>
+                      <span>{t("cart.goCatalog")}</span>
                       <ArrowRight size={17} />
                     </Link>
                   </div>
@@ -935,7 +1146,7 @@ const CartDrawer = () => {
                           >
                             <img
                               src={item.image}
-                              alt={item.name}
+                              alt={getDisplayItemName(item)}
                               className="ts-cd-item-img"
                               onError={(e) => {
                                 e.currentTarget.src = FALLBACK_IMAGE;
@@ -944,7 +1155,7 @@ const CartDrawer = () => {
 
                             <div className="ts-cd-item-info">
                               <div className="ts-cd-item-top">
-                                <h4>{item.name}</h4>
+                                <h4>{getDisplayItemName(item)}</h4>
                                 <button
                                   type="button"
                                   className="ts-cd-remove"
@@ -991,10 +1202,10 @@ const CartDrawer = () => {
                     {/* DELIVERY METHOD */}
                     <div>
                       <span className="ts-cd-section-label">
-                        Yetkazib berish usulini tanlang:
+                        {t("cart.delMethodLabel")}
                       </span>
                       <div className="ts-cd-delivery-grid">
-                        {DELIVERY_OPTIONS.map((opt) => {
+                        {deliveryOptions.map((opt) => {
                           const Icon = opt.icon;
                           const isSelected = deliveryMethod === opt.id;
                           return (
@@ -1022,10 +1233,10 @@ const CartDrawer = () => {
                     {/* GIFT WRAP */}
                     <label className="ts-cd-gift-row">
                       <div className="ts-cd-gift-left">
-                        <Gift size={20} color="#d97706" />
+                        <Gift size={20} color="#f59e0b" />
                         <div>
-                          <strong>Bepul sovg‘a qadoqlash</strong>
-                          <span>Bayramona lenta va tabrik otkritkasi</span>
+                          <strong>{t("cart.giftWrapTitle")}</strong>
+                          <span>{t("cart.giftWrapSub")}</span>
                         </div>
                       </div>
                       <input
@@ -1048,7 +1259,7 @@ const CartDrawer = () => {
                       }}
                     >
                       <ArrowLeft size={16} />
-                      <span>Savatchaga qaytish</span>
+                      <span>{t("cart.backToCart")}</span>
                     </button>
 
                     <form
@@ -1057,7 +1268,9 @@ const CartDrawer = () => {
                       onSubmit={handleOrderSubmit}
                     >
                       <div className="ts-cd-field">
-                        <label htmlFor="ts-co-name">Ism va familiya *</label>
+                        <label htmlFor="ts-co-name">
+                          {t("cart.fullNameLabel")}
+                        </label>
                         <div className="ts-cd-input-wrap">
                           <User size={17} />
                           <input
@@ -1065,7 +1278,7 @@ const CartDrawer = () => {
                             name="fullName"
                             type="text"
                             className="ts-cd-input"
-                            placeholder="Masalan: Malika Karimova"
+                            placeholder={t("cart.fullNamePh")}
                             value={customer.fullName}
                             onChange={handleCustomerChange}
                           />
@@ -1073,7 +1286,9 @@ const CartDrawer = () => {
                       </div>
 
                       <div className="ts-cd-field">
-                        <label htmlFor="ts-co-phone">Telefon raqam *</label>
+                        <label htmlFor="ts-co-phone">
+                          {t("cart.phoneLabel")}
+                        </label>
                         <div className="ts-cd-input-wrap">
                           <Phone size={17} />
                           <input
@@ -1091,7 +1306,7 @@ const CartDrawer = () => {
                       {deliveryMethod !== "pickup" && (
                         <div className="ts-cd-field">
                           <label htmlFor="ts-co-addr">
-                            Yetkazib berish manzili *
+                            {t("cart.addressLabel")}
                           </label>
                           <div className="ts-cd-input-wrap">
                             <MapPin size={17} />
@@ -1100,7 +1315,7 @@ const CartDrawer = () => {
                               name="address"
                               type="text"
                               className="ts-cd-input"
-                              placeholder="Tuman, ko‘cha, uy va xonadon raqami"
+                              placeholder={t("cart.addressPh")}
                               value={customer.address}
                               onChange={handleCustomerChange}
                             />
@@ -1109,7 +1324,9 @@ const CartDrawer = () => {
                       )}
 
                       <div className="ts-cd-field">
-                        <label htmlFor="ts-co-pay">To‘lov usuli</label>
+                        <label htmlFor="ts-co-pay">
+                          {t("cart.paymentLabel")}
+                        </label>
                         <div className="ts-cd-input-wrap">
                           <CreditCard size={17} />
                           <select
@@ -1119,7 +1336,7 @@ const CartDrawer = () => {
                             value={customer.paymentMethod}
                             onChange={handleCustomerChange}
                           >
-                            {PAYMENT_METHODS.map((pm) => (
+                            {paymentMethods.map((pm) => (
                               <option key={pm} value={pm}>
                                 {pm}
                               </option>
@@ -1144,32 +1361,38 @@ const CartDrawer = () => {
                 <div className="ts-cd-footer">
                   <div className="ts-cd-calc-rows">
                     <div className="ts-cd-calc-row">
-                      <span>Mahsulotlar ({cartSummary.totalItems} ta):</span>
+                      <span>
+                        {t("cart.productsLabel")} ({cartSummary.totalItems}):
+                      </span>
                       <span>{formatPrice(cartSummary.subtotal)}</span>
                     </div>
                     <div className="ts-cd-calc-row">
-                      <span>Yetkazib berish:</span>
+                      <span>{t("cart.deliveryLabel")}</span>
                       <span
                         style={{
-                          color: cartSummary.deliveryFee === 0 ? "#059669" : undefined,
-                          fontWeight: cartSummary.deliveryFee === 0 ? 700 : undefined,
+                          color:
+                            cartSummary.deliveryFee === 0
+                              ? "#10b981"
+                              : undefined,
+                          fontWeight:
+                            cartSummary.deliveryFee === 0 ? 700 : undefined,
                         }}
                       >
                         {cartSummary.deliveryFee === 0
-                          ? "Bepul"
+                          ? t("cart.freeWord")
                           : formatPrice(cartSummary.deliveryFee)}
                       </span>
                     </div>
                     {giftWrap && (
                       <div className="ts-cd-calc-row">
-                        <span>Sovg‘a qadoqlash:</span>
-                        <span style={{ color: "#059669", fontWeight: 700 }}>
-                          Bepul
+                        <span>{t("cart.giftLabel")}</span>
+                        <span style={{ color: "#10b981", fontWeight: 700 }}>
+                          {t("cart.freeWord")}
                         </span>
                       </div>
                     )}
                     <div className="ts-cd-calc-row is-total">
-                      <span>Jami to‘lov:</span>
+                      <span>{t("cart.totalLabel")}</span>
                       <strong>{formatPrice(cartSummary.total)}</strong>
                     </div>
                   </div>
@@ -1181,7 +1404,7 @@ const CartDrawer = () => {
                       onClick={() => setStep("checkout")}
                       whileTap={{ scale: 0.98 }}
                     >
-                      <span>Buyurtmani rasmiylashtirish</span>
+                      <span>{t("cart.proceedBtn")}</span>
                       <ArrowRight size={18} />
                     </motion.button>
                   ) : (
@@ -1192,7 +1415,7 @@ const CartDrawer = () => {
                       whileTap={{ scale: 0.98 }}
                     >
                       <CheckCircle2 size={18} />
-                      <span>Buyurtmani tasdiqlash</span>
+                      <span>{t("cart.confirmOrderBtn")}</span>
                     </motion.button>
                   )}
                 </div>

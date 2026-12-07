@@ -13,7 +13,7 @@ import {
 import { useToys } from "../context/ToyContext";
 
 const LoginModal = () => {
-  const { isLoginModalOpen, closeLoginModal, loginAdmin } = useToys();
+  const { isLoginModalOpen, closeLoginModal, loginAdmin, t } = useToys();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -43,7 +43,7 @@ const LoginModal = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setError("Iltimos, login va parolni kiriting.");
+      setError(t("login.errEmpty"));
       setShakeKey((prev) => prev + 1);
       return;
     }
@@ -52,7 +52,7 @@ const LoginModal = () => {
     if (result.success) {
       navigate("/admin");
     } else {
-      setError(result.message);
+      setError(result.message || t("login.errWrong"));
       setShakeKey((prev) => prev + 1);
     }
   };
@@ -73,6 +73,10 @@ const LoginModal = () => {
           padding: 20px;
         }
 
+        body.ts-dark .ts-modal-backdrop {
+          background: rgba(2, 6, 23, 0.76);
+        }
+
         .ts-modal-card {
           position: relative;
           width: 100%;
@@ -83,6 +87,13 @@ const LoginModal = () => {
           box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
           border: 1px solid rgba(255, 111, 97, 0.16);
           overflow: hidden;
+          transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        body.ts-dark .ts-modal-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          box-shadow: 0 28px 65px rgba(2, 6, 23, 0.65);
         }
 
         .ts-modal-top-bar {
@@ -111,10 +122,22 @@ const LoginModal = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-modal-close {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #94a3b8;
+        }
+
         .ts-modal-close:hover {
           background: #fee2e2;
           border-color: #fecaca;
           color: #ef4444;
+        }
+
+        body.ts-dark .ts-modal-close:hover {
+          background: rgba(239, 68, 68, 0.2);
+          border-color: rgba(239, 68, 68, 0.4);
+          color: #f87171;
         }
 
         .ts-modal-icon-wrap {
@@ -130,6 +153,11 @@ const LoginModal = () => {
           box-shadow: 0 12px 24px rgba(30, 27, 75, 0.24);
         }
 
+        body.ts-dark .ts-modal-icon-wrap {
+          background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+          box-shadow: 0 12px 26px rgba(99, 102, 241, 0.35);
+        }
+
         .ts-modal-title {
           margin: 0 0 6px;
           text-align: center;
@@ -138,12 +166,20 @@ const LoginModal = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-modal-title {
+          color: #f8fafc;
+        }
+
         .ts-modal-subtitle {
           margin: 0 0 24px;
           text-align: center;
           font-size: 0.92rem;
           color: #6b7280;
           line-height: 1.45;
+        }
+
+        body.ts-dark .ts-modal-subtitle {
+          color: #94a3b8;
         }
 
         .ts-modal-form {
@@ -164,6 +200,10 @@ const LoginModal = () => {
           color: #374151;
         }
 
+        body.ts-dark .ts-field-label {
+          color: #e2e8f0;
+        }
+
         .ts-input-box {
           position: relative;
           display: flex;
@@ -175,6 +215,10 @@ const LoginModal = () => {
           left: 14px;
           color: #9ca3af;
           pointer-events: none;
+        }
+
+        body.ts-dark .ts-input-icon {
+          color: #64748b;
         }
 
         .ts-modal-input {
@@ -189,10 +233,26 @@ const LoginModal = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-modal-input {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
+        body.ts-dark .ts-modal-input::placeholder {
+          color: #64748b;
+        }
+
         .ts-modal-input:focus {
           background: #ffffff;
           border-color: #ff6f61;
           box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.14);
+        }
+
+        body.ts-dark .ts-modal-input:focus {
+          background: #0f172a;
+          border-color: #ff6f61;
+          box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.2);
         }
 
         .ts-eye-btn {
@@ -207,8 +267,16 @@ const LoginModal = () => {
           padding: 4px;
         }
 
+        body.ts-dark .ts-eye-btn {
+          color: #94a3b8;
+        }
+
         .ts-eye-btn:hover {
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-eye-btn:hover {
+          color: #ffffff;
         }
 
         .ts-modal-error {
@@ -222,6 +290,12 @@ const LoginModal = () => {
           color: #dc2626;
           font-size: 0.85rem;
           font-weight: 600;
+        }
+
+        body.ts-dark .ts-modal-error {
+          background: rgba(239, 68, 68, 0.14);
+          border-color: rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
         }
 
         .ts-modal-submit {
@@ -252,10 +326,13 @@ const LoginModal = () => {
           text-align: center;
           font-size: 0.82rem;
           color: #5b21b6;
+          font-weight: 600;
         }
 
-        .ts-modal-hint strong {
-          font-weight: 800;
+        body.ts-dark .ts-modal-hint {
+          background: rgba(99, 102, 241, 0.14);
+          border-color: rgba(129, 140, 248, 0.35);
+          color: #c7d2fe;
         }
       `}</style>
 
@@ -302,16 +379,13 @@ const LoginModal = () => {
                 <ShieldCheck size={28} />
               </div>
 
-              <h2 className="ts-modal-title">Admin Kirish</h2>
-              <p className="ts-modal-subtitle">
-                ToyShop boshqaruv paneliga kirish uchun login va parolingizni
-                kiriting
-              </p>
+              <h2 className="ts-modal-title">{t("login.title")}</h2>
+              <p className="ts-modal-subtitle">{t("login.subtitle")}</p>
 
               <form className="ts-modal-form" onSubmit={handleSubmit}>
                 <div className="ts-field-group">
                   <label className="ts-field-label" htmlFor="ts-admin-login">
-                    Login
+                    {t("login.loginLabel")}
                   </label>
                   <div className="ts-input-box">
                     <User size={18} className="ts-input-icon" />
@@ -319,7 +393,7 @@ const LoginModal = () => {
                       id="ts-admin-login"
                       type="text"
                       className="ts-modal-input"
-                      placeholder="Loginni kiriting..."
+                      placeholder={t("login.loginPh")}
                       value={username}
                       onChange={(e) => {
                         setUsername(e.target.value);
@@ -332,7 +406,7 @@ const LoginModal = () => {
 
                 <div className="ts-field-group">
                   <label className="ts-field-label" htmlFor="ts-admin-pass">
-                    Parol
+                    {t("login.passLabel")}
                   </label>
                   <div className="ts-input-box">
                     <Lock size={18} className="ts-input-icon" />
@@ -340,7 +414,7 @@ const LoginModal = () => {
                       id="ts-admin-pass"
                       type={showPassword ? "text" : "password"}
                       className="ts-modal-input"
-                      placeholder="Parolni kiriting..."
+                      placeholder={t("login.passPh")}
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
@@ -370,14 +444,11 @@ const LoginModal = () => {
                   className="ts-modal-submit"
                   whileTap={{ scale: 0.98 }}
                 >
-                  Tizimga kirish
+                  {t("login.submit")}
                 </motion.button>
               </form>
 
-              <div className="ts-modal-hint">
-                Kirish ma'lumotlari: Login <strong>salom</strong> • Parol{" "}
-                <strong>0000</strong>
-              </div>
+              <div className="ts-modal-hint">{t("login.hint")}</div>
             </motion.div>
           </motion.div>
         )}

@@ -14,35 +14,50 @@ import {
 } from "lucide-react";
 import { useToys } from "../context/ToyContext";
 
-const PRICE_FILTERS = [
-  { id: "all", label: "Barchasi" },
-  { id: "under-250", label: "250 000 so‘mgacha" },
-  { id: "250-400", label: "250 000 – 400 000" },
-  { id: "over-400", label: "400 000 dan yuqori" },
-];
-
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("uz-UZ").format(price) + " so‘m";
-
 const Catalog = () => {
-  const { toys, cart, addToCart, openCart } = useToys();
+  const {
+    toys,
+    cart,
+    addToCart,
+    openCart,
+    t,
+    lang,
+    getLocalizedToy,
+    formatPrice,
+  } = useToys();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [priceRange, setPriceRange] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
-  const [selectedToy, setSelectedToy] = useState(null);
+  const [selectedToyId, setSelectedToyId] = useState(null);
+
+  const priceFilters = useMemo(
+    () => [
+      { id: "all", label: t("catalog.filterAll") },
+      { id: "under-250", label: t("catalog.filterUnder250") },
+      { id: "250-400", label: t("catalog.filter250to400") },
+      { id: "over-400", label: t("catalog.filterOver400") },
+    ],
+    [lang]
+  );
 
   const getItemQtyInCart = (id) => {
     const found = cart.find((item) => item.id === id);
     return found ? found.quantity : 0;
   };
 
+  const localizedToys = useMemo(
+    () => toys.map((toy) => getLocalizedToy(toy)),
+    [toys, lang]
+  );
+
   const filteredToys = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    const filtered = toys.filter((toy) => {
+    const filtered = localizedToys.filter((toy) => {
       const matchesSearch =
         !query ||
         toy.name.toLowerCase().includes(query) ||
@@ -68,7 +83,13 @@ const Catalog = () => {
     }
 
     return sorted;
-  }, [toys, searchQuery, priceRange, sortBy]);
+  }, [localizedToys, searchQuery, priceRange, sortBy]);
+
+  const selectedToy = useMemo(() => {
+    if (selectedToyId === null) return null;
+    const raw = toys.find((item) => item.id === selectedToyId);
+    return raw ? getLocalizedToy(raw) : null;
+  }, [toys, selectedToyId, lang]);
 
   const hasActiveFilters =
     searchQuery.trim() !== "" || priceRange !== "all" || sortBy !== "newest";
@@ -99,6 +120,16 @@ const Catalog = () => {
           justify-content: space-between;
           gap: 24px;
           flex-wrap: wrap;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-cat-hero {
+          background: linear-gradient(
+            135deg,
+            rgba(30, 41, 59, 0.96) 0%,
+            rgba(30, 27, 75, 0.78) 100%
+          );
+          border-color: rgba(148, 163, 184, 0.16);
         }
 
         .ts-cat-badge {
@@ -115,12 +146,22 @@ const Catalog = () => {
           box-shadow: 0 6px 16px rgba(30, 27, 75, 0.05);
         }
 
+        body.ts-dark .ts-cat-badge {
+          background: rgba(255, 111, 97, 0.16);
+          color: #ff8a7a;
+          box-shadow: none;
+        }
+
         .ts-cat-title {
           margin: 0 0 10px;
           font-size: clamp(1.9rem, 3.4vw, 2.7rem);
           font-weight: 900;
           color: #1e1b4b;
           letter-spacing: -0.03em;
+        }
+
+        body.ts-dark .ts-cat-title {
+          color: #f8fafc;
         }
 
         .ts-cat-subtitle {
@@ -131,6 +172,10 @@ const Catalog = () => {
           line-height: 1.6;
         }
 
+        body.ts-dark .ts-cat-subtitle {
+          color: #94a3b8;
+        }
+
         .ts-cat-counter-box {
           background: #ffffff;
           padding: 18px 26px;
@@ -138,6 +183,12 @@ const Catalog = () => {
           text-align: center;
           box-shadow: 0 12px 28px rgba(30, 27, 75, 0.06);
           border: 1px solid rgba(99, 102, 241, 0.12);
+        }
+
+        body.ts-dark .ts-cat-counter-box {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.2);
+          box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
         }
 
         .ts-cat-counter-box strong {
@@ -154,6 +205,10 @@ const Catalog = () => {
           color: #6b7280;
         }
 
+        body.ts-dark .ts-cat-counter-box span {
+          color: #94a3b8;
+        }
+
         /* FILTER & SEARCH TOOLBAR */
         .ts-cat-toolbar {
           background: #ffffff;
@@ -165,6 +220,13 @@ const Catalog = () => {
           display: flex;
           flex-direction: column;
           gap: 16px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-cat-toolbar {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
         }
 
         .ts-cat-top-controls {
@@ -190,6 +252,10 @@ const Catalog = () => {
           pointer-events: none;
         }
 
+        body.ts-dark .ts-cat-search-icon {
+          color: #64748b;
+        }
+
         .ts-cat-search-input {
           width: 100%;
           padding: 13px 40px 13px 44px;
@@ -202,10 +268,24 @@ const Catalog = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cat-search-input {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
+        body.ts-dark .ts-cat-search-input::placeholder {
+          color: #64748b;
+        }
+
         .ts-cat-search-input:focus {
           background: #ffffff;
           border-color: #ff6f61;
           box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.12);
+        }
+
+        body.ts-dark .ts-cat-search-input:focus {
+          background: #0f172a;
         }
 
         .ts-cat-clear-search {
@@ -225,6 +305,11 @@ const Catalog = () => {
           cursor: pointer;
         }
 
+        body.ts-dark .ts-cat-clear-search {
+          background: #334155;
+          color: #cbd5e1;
+        }
+
         .ts-cat-sort-wrap {
           display: flex;
           align-items: center;
@@ -241,6 +326,12 @@ const Catalog = () => {
           color: #1e1b4b;
           outline: none;
           cursor: pointer;
+        }
+
+        body.ts-dark .ts-cat-sort-select {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
         }
 
         .ts-cat-sort-select:focus {
@@ -274,6 +365,12 @@ const Catalog = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cat-pill {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #cbd5e1;
+        }
+
         .ts-cat-pill:hover {
           border-color: #ff6f61;
           color: #ff6f61;
@@ -301,6 +398,12 @@ const Catalog = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cat-reset-btn {
+          background: rgba(239, 68, 68, 0.16);
+          border-color: rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
+        }
+
         .ts-cat-reset-btn:hover {
           background: #ef4444;
           color: #ffffff;
@@ -321,7 +424,13 @@ const Catalog = () => {
           box-shadow: 0 12px 30px rgba(30, 27, 75, 0.05);
           display: flex;
           flex-direction: column;
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
+          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        body.ts-dark .ts-cat-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
         }
 
         .ts-cat-card:hover {
@@ -334,6 +443,10 @@ const Catalog = () => {
           height: 245px;
           overflow: hidden;
           background: #f3f4f6;
+        }
+
+        body.ts-dark .ts-cat-img-box {
+          background: #0f172a;
         }
 
         .ts-cat-img-box img {
@@ -381,8 +494,13 @@ const Catalog = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cat-eye-btn {
+          background: rgba(15, 23, 42, 0.88);
+          color: #f8fafc;
+        }
+
         .ts-cat-eye-btn:hover {
-          background: #1e1b4b;
+          background: #ff6f61;
           color: #ffffff;
         }
 
@@ -400,6 +518,10 @@ const Catalog = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-cat-card-title {
+          color: #f8fafc;
+        }
+
         .ts-cat-card-desc {
           margin: 0 0 20px;
           font-size: 0.91rem;
@@ -412,12 +534,20 @@ const Catalog = () => {
           flex: 1;
         }
 
+        body.ts-dark .ts-cat-card-desc {
+          color: #94a3b8;
+        }
+
         .ts-cat-card-footer {
           display: flex;
           flex-direction: column;
           gap: 12px;
           padding-top: 16px;
           border-top: 1px solid #f1f5f9;
+        }
+
+        body.ts-dark .ts-cat-card-footer {
+          border-top-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-cat-card-price {
@@ -469,6 +599,11 @@ const Catalog = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-cat-card-btn {
+          background: rgba(99, 102, 241, 0.18);
+          color: #a5b4fc;
+        }
+
         .ts-cat-card-btn:hover {
           background: #4f46e5;
           color: #ffffff;
@@ -483,6 +618,11 @@ const Catalog = () => {
           border: 1px dashed #cbd5e1;
         }
 
+        body.ts-dark .ts-cat-empty {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.25);
+        }
+
         .ts-cat-empty-icon {
           width: 68px;
           height: 68px;
@@ -495,6 +635,10 @@ const Catalog = () => {
           margin: 0 auto 16px;
         }
 
+        body.ts-dark .ts-cat-empty-icon {
+          background: rgba(255, 111, 97, 0.16);
+        }
+
         .ts-cat-empty h3 {
           margin: 0 0 8px;
           font-size: 1.3rem;
@@ -502,10 +646,18 @@ const Catalog = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-cat-empty h3 {
+          color: #f8fafc;
+        }
+
         .ts-cat-empty p {
           margin: 0 0 22px;
           color: #6b7280;
           font-size: 0.95rem;
+        }
+
+        body.ts-dark .ts-cat-empty p {
+          color: #94a3b8;
         }
 
         /* DETAIL MODAL */
@@ -521,6 +673,10 @@ const Catalog = () => {
           padding: 20px;
         }
 
+        body.ts-dark .ts-cat-modal-backdrop {
+          background: rgba(2, 6, 23, 0.76);
+        }
+
         .ts-cat-modal {
           position: relative;
           width: 100%;
@@ -531,6 +687,12 @@ const Catalog = () => {
           display: grid;
           grid-template-columns: 1fr 1fr;
           box-shadow: 0 28px 65px rgba(15, 23, 42, 0.28);
+        }
+
+        body.ts-dark .ts-cat-modal {
+          background: #1e293b;
+          border: 1px solid rgba(148, 163, 184, 0.2);
+          box-shadow: 0 28px 65px rgba(2, 6, 23, 0.65);
         }
 
         .ts-cat-modal-img {
@@ -548,6 +710,28 @@ const Catalog = () => {
           gap: 20px;
         }
 
+        .ts-cat-modal-title {
+          margin: 0 0 10px;
+          font-size: 1.42rem;
+          font-weight: 800;
+          color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-cat-modal-title {
+          color: #f8fafc;
+        }
+
+        .ts-cat-modal-desc {
+          margin: 0;
+          font-size: 0.95rem;
+          line-height: 1.65;
+          color: #4b5563;
+        }
+
+        body.ts-dark .ts-cat-modal-desc {
+          color: #cbd5e1;
+        }
+
         .ts-cat-modal-close {
           position: absolute;
           top: 14px;
@@ -563,6 +747,11 @@ const Catalog = () => {
           justify-content: center;
           cursor: pointer;
           box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        body.ts-dark .ts-cat-modal-close {
+          background: rgba(15, 23, 42, 0.88);
+          color: #f8fafc;
         }
 
         .ts-cat-modal-actions {
@@ -604,6 +793,12 @@ const Catalog = () => {
           cursor: pointer;
         }
 
+        body.ts-dark .ts-cat-open-cart-btn {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
         @media (max-width: 980px) {
           .ts-cat-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -634,30 +829,27 @@ const Catalog = () => {
           <div>
             <div className="ts-cat-badge">
               <Sparkles size={15} />
-              <span>ToyShop Katalogi</span>
+              <span>{t("catalog.badge")}</span>
             </div>
-            <h1 className="ts-cat-title">Barcha o‘yinchoqlar to‘plami</h1>
-            <p className="ts-cat-subtitle">
-              Farzandingiz yoshi va qiziqishiga mos rivojlantiruvchi, yumshoq
-              hamda ekologik toza o‘yinchoqlarni savatchaga qo‘shing.
-            </p>
+            <h1 className="ts-cat-title">{t("catalog.title")}</h1>
+            <p className="ts-cat-subtitle">{t("catalog.subtitle")}</p>
           </div>
 
           <div className="ts-cat-counter-box">
             <strong>{filteredToys.length}</strong>
-            <span>ta mahsulot topildi</span>
+            <span>{t("catalog.foundLabel")}</span>
           </div>
         </motion.section>
 
         {/* SEARCH & FILTER TOOLBAR */}
-        <section className="ts-cat-toolbar" aria-label="Qidiruv va filtrlar">
+        <section className="ts-cat-toolbar" aria-label={t("catalog.badge")}>
           <div className="ts-cat-top-controls">
             <div className="ts-cat-search-wrap">
               <Search size={18} className="ts-cat-search-icon" />
               <input
                 type="text"
                 className="ts-cat-search-input"
-                placeholder="O‘yinchoq nomi yoki izoh bo‘yicha qidirish..."
+                placeholder={t("catalog.searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -666,7 +858,7 @@ const Catalog = () => {
                   type="button"
                   className="ts-cat-clear-search"
                   onClick={() => setSearchQuery("")}
-                  aria-label="Qidiruvni tozalash"
+                  aria-label="Clear search"
                 >
                   <X size={14} />
                 </button>
@@ -679,18 +871,18 @@ const Catalog = () => {
                 className="ts-cat-sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Saralash"
+                aria-label="Sort"
               >
-                <option value="newest">Saralash: Yangi qo‘shilganlar</option>
-                <option value="price-asc">Narx: Arzonidan qimmatiga</option>
-                <option value="price-desc">Narx: Qimmatidan arzoniga</option>
+                <option value="newest">{t("catalog.sortNewest")}</option>
+                <option value="price-asc">{t("catalog.sortAsc")}</option>
+                <option value="price-desc">{t("catalog.sortDesc")}</option>
               </select>
             </div>
           </div>
 
           <div className="ts-cat-pills">
             <div className="ts-cat-pill-list">
-              {PRICE_FILTERS.map((item) => (
+              {priceFilters.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -711,7 +903,7 @@ const Catalog = () => {
                 onClick={resetFilters}
               >
                 <RotateCcw size={14} />
-                <span>Filtrlarni tozalash</span>
+                <span>{t("catalog.resetFilters")}</span>
               </button>
             )}
           </div>
@@ -744,14 +936,14 @@ const Catalog = () => {
                       />
                       {qtyInCart > 0 && (
                         <span className="ts-cat-in-cart-pill">
-                          <Check size={13} /> Savatchada: {qtyInCart}
+                          <Check size={13} /> {t("home.inCart")}: {qtyInCart}
                         </span>
                       )}
                       <button
                         type="button"
                         className="ts-cat-eye-btn"
-                        onClick={() => setSelectedToy(toy)}
-                        title="Batafsil ko‘rish"
+                        onClick={() => setSelectedToyId(toy.id)}
+                        title={t("home.details")}
                       >
                         <Eye size={18} />
                       </button>
@@ -772,14 +964,14 @@ const Catalog = () => {
                             whileTap={{ scale: 0.96 }}
                           >
                             <ShoppingBag size={16} />
-                            <span>Savatchaga</span>
+                            <span>{t("home.addToCart")}</span>
                           </motion.button>
                           <button
                             type="button"
                             className="ts-cat-card-btn"
-                            onClick={() => setSelectedToy(toy)}
+                            onClick={() => setSelectedToyId(toy.id)}
                           >
-                            Batafsil
+                            {t("home.details")}
                           </button>
                         </div>
                       </div>
@@ -798,11 +990,8 @@ const Catalog = () => {
             <div className="ts-cat-empty-icon">
               <PackageOpen size={32} />
             </div>
-            <h3>Mos o‘yinchoq topilmadi</h3>
-            <p>
-              Qidiruv so‘zini o‘zgartirib ko‘ring yoki barcha filtrlarni
-              bekor qiling.
-            </p>
+            <h3>{t("catalog.emptyTitle")}</h3>
+            <p>{t("catalog.emptyDesc")}</p>
             <button
               type="button"
               className="ts-cat-add-btn"
@@ -810,7 +999,7 @@ const Catalog = () => {
               style={{ margin: "0 auto" }}
             >
               <RotateCcw size={15} />
-              <span>Barcha o‘yinchoqlarni ko‘rsatish</span>
+              <span>{t("catalog.showAllBtn")}</span>
             </button>
           </motion.div>
         )}
@@ -823,7 +1012,7 @@ const Catalog = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedToy(null)}
+              onClick={() => setSelectedToyId(null)}
             >
               <motion.div
                 className="ts-cat-modal"
@@ -835,8 +1024,8 @@ const Catalog = () => {
                 <button
                   type="button"
                   className="ts-cat-modal-close"
-                  onClick={() => setSelectedToy(null)}
-                  aria-label="Yopish"
+                  onClick={() => setSelectedToyId(null)}
+                  aria-label="Close"
                 >
                   <X size={18} />
                 </button>
@@ -863,19 +1052,10 @@ const Catalog = () => {
                         marginBottom: "10px",
                       }}
                     >
-                      <CheckCircle2 size={16} /> Do‘konda mavjud
+                      <CheckCircle2 size={16} /> {t("home.inStock")}
                     </span>
 
-                    <h3
-                      style={{
-                        margin: "0 0 10px",
-                        fontSize: "1.42rem",
-                        fontWeight: 800,
-                        color: "#1e1b4b",
-                      }}
-                    >
-                      {selectedToy.name}
-                    </h3>
+                    <h3 className="ts-cat-modal-title">{selectedToy.name}</h3>
 
                     <p
                       style={{
@@ -888,14 +1068,7 @@ const Catalog = () => {
                       {formatPrice(selectedToy.price)}
                     </p>
 
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: "0.95rem",
-                        lineHeight: 1.65,
-                        color: "#4b5563",
-                      }}
-                    >
+                    <p className="ts-cat-modal-desc">
                       {selectedToy.description}
                     </p>
                   </div>
@@ -907,12 +1080,12 @@ const Catalog = () => {
                       whileTap={{ scale: 0.97 }}
                       onClick={() => {
                         addToCart(selectedToy);
-                        setSelectedToy(null);
+                        setSelectedToyId(null);
                         openCart();
                       }}
                     >
                       <ShoppingBag size={18} />
-                      <span>Savatchaga qo‘shish</span>
+                      <span>{t("home.addAndOpenCart")}</span>
                     </motion.button>
 
                     {getItemQtyInCart(selectedToy.id) > 0 && (
@@ -920,13 +1093,13 @@ const Catalog = () => {
                         type="button"
                         className="ts-cat-open-cart-btn"
                         onClick={() => {
-                          setSelectedToy(null);
+                          setSelectedToyId(null);
                           openCart();
                         }}
                       >
                         <span>
-                          Savatchani ochish ({getItemQtyInCart(selectedToy.id)}{" "}
-                          dona)
+                          {t("home.openCartBtn")} (
+                          {getItemQtyInCart(selectedToy.id)} {t("home.pcs")})
                         </span>
                       </button>
                     )}

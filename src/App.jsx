@@ -50,6 +50,20 @@ const AppLayout = () => {
   return (
     <>
       <style>{`
+        :root {
+          --ts-bg: #fffcf8;
+          --ts-text: #1e1b4b;
+          --ts-card: #ffffff;
+          --ts-border: rgba(30, 27, 75, 0.08);
+        }
+
+        [data-theme="dark"] {
+          --ts-bg: #0b1120;
+          --ts-text: #f8fafc;
+          --ts-card: #1e293b;
+          --ts-border: rgba(148, 163, 184, 0.16);
+        }
+
         *, *::before, *::after {
           box-sizing: border-box;
         }
@@ -60,9 +74,16 @@ const AppLayout = () => {
           min-height: 100%;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
             Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-          background: #fffcf8;
-          color: #1e1b4b;
+          background: var(--ts-bg);
+          color: var(--ts-text);
+          transition: background 0.3s ease, color 0.3s ease;
           -webkit-font-smoothing: antialiased;
+        }
+
+        body.ts-dark {
+          background: #0b1120;
+          color: #f8fafc;
+          color-scheme: dark;
         }
 
         .ts-app-shell {
@@ -95,6 +116,12 @@ const AppLayout = () => {
           font-weight: 600;
           box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
           border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        body.ts-dark .ts-toast-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.24);
+          box-shadow: 0 20px 45px rgba(2, 6, 23, 0.6);
         }
 
         .ts-toast-card.is-success {

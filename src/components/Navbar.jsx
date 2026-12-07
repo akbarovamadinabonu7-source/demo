@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -9,15 +9,19 @@ import {
   X,
   LayoutDashboard,
   ShoppingBag,
+  Sun,
+  Moon,
+  ChevronDown,
+  Check,
 } from "lucide-react";
-import { useToys } from "../context/ToyContext";
+import { useToys, LANGUAGES } from "../context/ToyContext";
 
 const NAV_LINKS = [
-  { path: "/", label: "Bosh sahifa" },
-  { path: "/catalog", label: "Katalog" },
-  { path: "/about", label: "Biz haqimizda" },
-  { path: "/delivery", label: "Yetkazib berish" },
-  { path: "/contact", label: "Aloqa" },
+  { path: "/", key: "nav.home" },
+  { path: "/catalog", key: "nav.catalog" },
+  { path: "/about", key: "nav.about" },
+  { path: "/delivery", key: "nav.delivery" },
+  { path: "/contact", key: "nav.contact" },
 ];
 
 const Navbar = () => {
@@ -27,12 +31,23 @@ const Navbar = () => {
     logoutAdmin,
     openCart,
     cartSummary,
+    theme,
+    toggleTheme,
+    lang,
+    setLang,
+    t,
   } = useToys();
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+
+  const langDropdownRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const currentLang =
+    LANGUAGES.find((item) => item.code === lang) || LANGUAGES[0];
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18);
@@ -42,7 +57,31 @@ const Navbar = () => {
 
   useEffect(() => {
     setMobileOpen(false);
+    setLangMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(e.target)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setLangMenuOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   const handleLogout = () => {
     logoutAdmin();
@@ -59,26 +98,36 @@ const Navbar = () => {
           top: 0;
           z-index: 900;
           width: 100%;
-          transition: all 0.3s ease;
-          background: rgba(255, 252, 248, 0.82);
+          transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+          background: rgba(255, 252, 248, 0.84);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
           border-bottom: 1px solid rgba(255, 111, 97, 0.12);
         }
 
         .ts-nav-header.is-scrolled {
-          background: rgba(255, 255, 255, 0.95);
+          background: rgba(255, 255, 255, 0.96);
           box-shadow: 0 10px 30px rgba(30, 27, 75, 0.06);
         }
 
+        body.ts-dark .ts-nav-header {
+          background: rgba(15, 23, 42, 0.84);
+          border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
+        body.ts-dark .ts-nav-header.is-scrolled {
+          background: rgba(15, 23, 42, 0.96);
+          box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+        }
+
         .ts-nav-container {
-          max-width: 1240px;
+          max-width: 1260px;
           margin: 0 auto;
-          padding: 14px 24px;
+          padding: 13px 24px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 14px;
+          gap: 12px;
         }
 
         .ts-nav-logo {
@@ -87,15 +136,20 @@ const Navbar = () => {
           gap: 10px;
           text-decoration: none;
           font-weight: 800;
-          font-size: 1.45rem;
+          font-size: 1.42rem;
           color: #1e1b4b;
           letter-spacing: -0.03em;
           flex-shrink: 0;
+          transition: color 0.25s ease;
+        }
+
+        body.ts-dark .ts-nav-logo {
+          color: #f8fafc;
         }
 
         .ts-nav-logo-badge {
-          width: 40px;
-          height: 40px;
+          width: 39px;
+          height: 39px;
           border-radius: 13px;
           background: linear-gradient(135deg, #ff6f61 0%, #ff9a44 100%);
           color: #ffffff;
@@ -112,19 +166,25 @@ const Navbar = () => {
         .ts-nav-links {
           display: flex;
           align-items: center;
-          gap: 4px;
-          background: rgba(244, 241, 255, 0.78);
-          padding: 6px;
+          gap: 3px;
+          background: rgba(244, 241, 255, 0.82);
+          padding: 5px;
           border-radius: 999px;
           border: 1px solid rgba(99, 102, 241, 0.1);
+          transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        body.ts-dark .ts-nav-links {
+          background: rgba(30, 41, 59, 0.85);
+          border-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-nav-link {
           position: relative;
-          padding: 8px 15px;
+          padding: 8px 14px;
           border-radius: 999px;
           text-decoration: none;
-          font-size: 0.91rem;
+          font-size: 0.89rem;
           font-weight: 600;
           color: #4b5563;
           transition: color 0.25s ease;
@@ -134,6 +194,14 @@ const Navbar = () => {
 
         .ts-nav-link:hover {
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-nav-link {
+          color: #cbd5e1;
+        }
+
+        body.ts-dark .ts-nav-link:hover {
+          color: #ffffff;
         }
 
         .ts-nav-link.active {
@@ -152,7 +220,151 @@ const Navbar = () => {
         .ts-nav-actions {
           display: flex;
           align-items: center;
+          gap: 8px;
+        }
+
+        /* THEME TOGGLE BUTTON */
+        .ts-btn-theme {
+          width: 40px;
+          height: 40px;
+          border-radius: 13px;
+          border: 1.5px solid rgba(30, 27, 75, 0.12);
+          background: #ffffff;
+          color: #1e1b4b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.22s ease;
+          flex-shrink: 0;
+        }
+
+        .ts-btn-theme:hover {
+          border-color: #ff6f61;
+          color: #ff6f61;
+          transform: translateY(-1px);
+        }
+
+        body.ts-dark .ts-btn-theme {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #fbbf24;
+        }
+
+        body.ts-dark .ts-btn-theme:hover {
+          border-color: #fbbf24;
+          background: #273549;
+        }
+
+        /* LANGUAGE DROPDOWN */
+        .ts-lang-wrap {
+          position: relative;
+        }
+
+        .ts-lang-trigger {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          height: 40px;
+          padding: 0 12px;
+          border-radius: 13px;
+          border: 1.5px solid rgba(30, 27, 75, 0.12);
+          background: #ffffff;
+          color: #1e1b4b;
+          font-size: 0.84rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .ts-lang-trigger:hover {
+          border-color: #6366f1;
+        }
+
+        body.ts-dark .ts-lang-trigger {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #f1f5f9;
+        }
+
+        .ts-lang-chevron {
+          transition: transform 0.2s ease;
+          opacity: 0.75;
+        }
+
+        .ts-lang-chevron.is-open {
+          transform: rotate(180deg);
+        }
+
+        .ts-lang-menu {
+          position: absolute;
+          top: calc(100% + 8px);
+          right: 0;
+          min-width: 168px;
+          background: #ffffff;
+          border-radius: 18px;
+          padding: 6px;
+          border: 1px solid rgba(30, 27, 75, 0.1);
+          box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+          z-index: 1000;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+
+        body.ts-dark .ts-lang-menu {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.18);
+          box-shadow: 0 20px 44px rgba(2, 6, 23, 0.55);
+        }
+
+        .ts-lang-option {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
           gap: 10px;
+          width: 100%;
+          padding: 9px 12px;
+          border-radius: 12px;
+          border: none;
+          background: transparent;
+          color: #374151;
+          font-size: 0.87rem;
+          font-weight: 600;
+          cursor: pointer;
+          text-align: left;
+          transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .ts-lang-option:hover {
+          background: #f3f4f6;
+          color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-lang-option {
+          color: #cbd5e1;
+        }
+
+        body.ts-dark .ts-lang-option:hover {
+          background: #334155;
+          color: #ffffff;
+        }
+
+        .ts-lang-option.is-selected {
+          background: #fff1f0;
+          color: #ff6f61;
+          font-weight: 700;
+        }
+
+        body.ts-dark .ts-lang-option.is-selected {
+          background: rgba(255, 111, 97, 0.18);
+          color: #ff8a7a;
+        }
+
+        .ts-lang-option-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
         }
 
         /* CART BUTTON */
@@ -160,16 +372,24 @@ const Navbar = () => {
           position: relative;
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 10px 15px;
-          border-radius: 14px;
+          gap: 7px;
+          height: 40px;
+          padding: 0 14px;
+          border-radius: 13px;
           border: 1.5px solid rgba(255, 111, 97, 0.24);
           background: #fff5f2;
           color: #1e1b4b;
           font-weight: 700;
-          font-size: 0.9rem;
+          font-size: 0.88rem;
           cursor: pointer;
           transition: all 0.2s ease;
+          white-space: nowrap;
+        }
+
+        body.ts-dark .ts-btn-cart {
+          background: rgba(255, 111, 97, 0.14);
+          border-color: rgba(255, 111, 97, 0.32);
+          color: #f8fafc;
         }
 
         .ts-btn-cart:hover {
@@ -185,13 +405,13 @@ const Navbar = () => {
         }
 
         .ts-cart-badge {
-          min-width: 22px;
-          height: 22px;
+          min-width: 21px;
+          height: 21px;
           padding: 0 6px;
           border-radius: 999px;
           background: #ff6f61;
           color: #ffffff;
-          font-size: 0.76rem;
+          font-size: 0.74rem;
           font-weight: 800;
           display: inline-flex;
           align-items: center;
@@ -202,13 +422,14 @@ const Navbar = () => {
         .ts-btn-admin-login {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 10px 17px;
-          border-radius: 14px;
+          gap: 7px;
+          height: 40px;
+          padding: 0 15px;
+          border-radius: 13px;
           border: none;
           cursor: pointer;
           font-weight: 700;
-          font-size: 0.89rem;
+          font-size: 0.87rem;
           color: #ffffff;
           background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
           box-shadow: 0 8px 20px rgba(30, 27, 75, 0.22);
@@ -216,20 +437,25 @@ const Navbar = () => {
           white-space: nowrap;
         }
 
+        body.ts-dark .ts-btn-admin-login {
+          background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+          box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+        }
+
         .ts-btn-admin-login:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 24px rgba(30, 27, 75, 0.28);
         }
 
         .ts-btn-admin-panel {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-          padding: 10px 15px;
+          height: 40px;
+          padding: 0 14px;
           border-radius: 13px;
           text-decoration: none;
           font-weight: 700;
-          font-size: 0.88rem;
+          font-size: 0.87rem;
           color: #ffffff;
           background: linear-gradient(135deg, #10b981 0%, #059669 100%);
           box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
@@ -240,15 +466,20 @@ const Navbar = () => {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 38px;
-          height: 38px;
-          border-radius: 12px;
+          width: 40px;
+          height: 40px;
+          border-radius: 13px;
           border: 1px solid #fee2e2;
           background: #fff5f5;
           color: #ef4444;
           cursor: pointer;
           transition: all 0.2s ease;
           flex-shrink: 0;
+        }
+
+        body.ts-dark .ts-btn-logout {
+          background: rgba(239, 68, 68, 0.15);
+          border-color: rgba(239, 68, 68, 0.3);
         }
 
         .ts-btn-logout:hover {
@@ -262,12 +493,18 @@ const Navbar = () => {
           justify-content: center;
           width: 40px;
           height: 40px;
-          border-radius: 12px;
-          border: 1px solid rgba(30, 27, 75, 0.12);
+          border-radius: 13px;
+          border: 1.5px solid rgba(30, 27, 75, 0.12);
           background: #ffffff;
           color: #1e1b4b;
           cursor: pointer;
           flex-shrink: 0;
+        }
+
+        body.ts-dark .ts-mobile-toggle {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #f8fafc;
         }
 
         .ts-mobile-drawer {
@@ -280,6 +517,11 @@ const Navbar = () => {
           overflow: hidden;
         }
 
+        body.ts-dark .ts-mobile-drawer {
+          background: #0f172a;
+          border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-mobile-link {
           padding: 12px 16px;
           border-radius: 12px;
@@ -289,12 +531,51 @@ const Navbar = () => {
           background: #f9fafb;
         }
 
+        body.ts-dark .ts-mobile-link {
+          background: #1e293b;
+          color: #e2e8f0;
+        }
+
         .ts-mobile-link.active {
           background: linear-gradient(135deg, #ff6f61 0%, #ff8a5b 100%);
           color: #ffffff;
         }
 
-        @media (max-width: 1040px) {
+        .ts-mobile-langs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          padding-top: 8px;
+          border-top: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .ts-mobile-lang-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 7px 12px;
+          border-radius: 10px;
+          border: 1px solid #e5e7eb;
+          background: #f8fafc;
+          color: #374151;
+          font-size: 0.82rem;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        body.ts-dark .ts-mobile-lang-chip {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #cbd5e1;
+        }
+
+        .ts-mobile-lang-chip.active {
+          background: #ff6f61;
+          border-color: #ff6f61;
+          color: #ffffff;
+        }
+
+        @media (max-width: 1120px) {
           .ts-nav-links {
             display: none;
           }
@@ -303,10 +584,10 @@ const Navbar = () => {
           }
         }
 
-        @media (max-width: 560px) {
+        @media (max-width: 620px) {
           .ts-nav-container {
-            padding: 12px 16px;
-            gap: 8px;
+            padding: 12px 14px;
+            gap: 6px;
           }
           .ts-cart-label,
           .ts-admin-label {
@@ -315,7 +596,7 @@ const Navbar = () => {
           .ts-btn-cart,
           .ts-btn-admin-login,
           .ts-btn-admin-panel {
-            padding: 10px 12px;
+            padding: 0 11px;
           }
         }
       `}</style>
@@ -328,7 +609,7 @@ const Navbar = () => {
               whileHover={{ rotate: [0, -10, 10, 0], scale: 1.06 }}
               transition={{ duration: 0.4 }}
             >
-              <Sparkles size={21} />
+              <Sparkles size={20} />
             </motion.div>
             <span>
               Toy<span className="accent">Shop</span>
@@ -358,7 +639,7 @@ const Navbar = () => {
                         }}
                       />
                     )}
-                    {item.label}
+                    {t(item.key)}
                   </>
                 )}
               </NavLink>
@@ -366,16 +647,111 @@ const Navbar = () => {
           </nav>
 
           <div className="ts-nav-actions">
+            {/* DARK / LIGHT MODE TUGMASI */}
+            <motion.button
+              type="button"
+              className="ts-btn-theme"
+              onClick={toggleTheme}
+              whileTap={{ scale: 0.92 }}
+              title={
+                theme === "dark" ? t("nav.lightMode") : t("nav.darkMode")
+              }
+              aria-label={
+                theme === "dark" ? t("nav.lightMode") : t("nav.darkMode")
+              }
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {theme === "dark" ? (
+                  <motion.span
+                    key="sun"
+                    initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ display: "flex" }}
+                  >
+                    <Sun size={18} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ display: "flex" }}
+                  >
+                    <Moon size={18} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+
+            {/* 5 TILLI TIL TANLASH MENYUSI */}
+            <div className="ts-lang-wrap" ref={langDropdownRef}>
+              <button
+                type="button"
+                className="ts-lang-trigger"
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                aria-expanded={langMenuOpen}
+                aria-label="Tilni tanlash"
+              >
+                <span>{currentLang.flag}</span>
+                <span>{currentLang.short}</span>
+                <ChevronDown
+                  size={14}
+                  className={`ts-lang-chevron ${
+                    langMenuOpen ? "is-open" : ""
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {langMenuOpen && (
+                  <motion.div
+                    className="ts-lang-menu"
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    {LANGUAGES.map((item) => {
+                      const isSelected = item.code === lang;
+                      return (
+                        <button
+                          key={item.code}
+                          type="button"
+                          className={`ts-lang-option ${
+                            isSelected ? "is-selected" : ""
+                          }`}
+                          onClick={() => {
+                            setLang(item.code);
+                            setLangMenuOpen(false);
+                          }}
+                        >
+                          <span className="ts-lang-option-left">
+                            <span>{item.flag}</span>
+                            <span>{item.label}</span>
+                          </span>
+                          {isSelected && <Check size={15} />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* SAVATCHA TUGMASI */}
             <motion.button
               type="button"
               className="ts-btn-cart"
               onClick={openCart}
               whileTap={{ scale: 0.95 }}
-              aria-label="Savatchani ochish"
+              aria-label={t("nav.cart")}
             >
-              <ShoppingBag size={18} />
-              <span className="ts-cart-label">Savatcha</span>
+              <ShoppingBag size={17} />
+              <span className="ts-cart-label">{t("nav.cart")}</span>
               <motion.span
                 key={cartSummary.totalItems}
                 className="ts-cart-badge"
@@ -387,33 +763,34 @@ const Navbar = () => {
               </motion.span>
             </motion.button>
 
+            {/* ADMIN KIRISH / PANEL */}
             {!isAdmin ? (
               <motion.button
                 type="button"
                 className="ts-btn-admin-login"
                 onClick={openLoginModal}
                 whileTap={{ scale: 0.96 }}
-                aria-label="Admin Kirish"
+                aria-label={t("nav.adminLogin")}
               >
                 <ShieldCheck size={17} />
-                <span className="ts-admin-label">Admin Kirish</span>
+                <span className="ts-admin-label">{t("nav.adminLogin")}</span>
               </motion.button>
             ) : (
               <>
                 <Link
                   to="/admin"
                   className="ts-btn-admin-panel"
-                  aria-label="Admin Panel"
+                  aria-label={t("nav.adminPanel")}
                 >
                   <LayoutDashboard size={16} />
-                  <span className="ts-admin-label">Admin Panel</span>
+                  <span className="ts-admin-label">{t("nav.adminPanel")}</span>
                 </Link>
                 <button
                   type="button"
                   className="ts-btn-logout"
                   onClick={handleLogout}
-                  title="Admin tizimidan chiqish"
-                  aria-label="Chiqish"
+                  title={t("nav.logout")}
+                  aria-label={t("nav.logout")}
                 >
                   <LogOut size={17} />
                 </button>
@@ -424,13 +801,14 @@ const Navbar = () => {
               type="button"
               className="ts-mobile-toggle"
               onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Menyuni ochish"
+              aria-label="Menyu"
             >
               {mobileOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
           </div>
         </div>
 
+        {/* MOBIL MENYU */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -449,9 +827,28 @@ const Navbar = () => {
                     `ts-mobile-link ${isActive ? "active" : ""}`
                   }
                 >
-                  {item.label}
+                  {t(item.key)}
                 </NavLink>
               ))}
+
+              <div className="ts-mobile-langs">
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    className={`ts-mobile-lang-chip ${
+                      item.code === lang ? "active" : ""
+                    }`}
+                    onClick={() => {
+                      setLang(item.code);
+                      setMobileOpen(false);
+                    }}
+                  >
+                    <span>{item.flag}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

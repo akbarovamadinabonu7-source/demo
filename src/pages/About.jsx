@@ -13,46 +13,73 @@ import {
   Leaf,
   Brain,
 } from "lucide-react";
-
-const STATS = [
-  { icon: Smile, value: "5 000+", label: "Mamnun oilalar", color: "#ff6f61", bg: "#fff1f0" },
-  { icon: Award, value: "6 yil", label: "Bozordagi tajriba", color: "#6366f1", bg: "#eef2ff" },
-  { icon: ShieldCheck, value: "EN-71", label: "Xalqaro xavfsizlik standarti", color: "#10b981", bg: "#ecfdf5" },
-  { icon: Users, value: "98%", label: "Qayta xarid ko‘rsatkichi", color: "#f59e0b", bg: "#fffbeb" },
-];
-
-const VALUES = [
-  {
-    icon: Leaf,
-    title: "Tabiiy va ekologik xomashyo",
-    desc: "Har bir yog‘och va yumshoq o‘yinchoq zaharli bo‘yoqlarsiz, suv asosidagi xavfsiz qoplamalar hamda gipoallergen matolardan ishlab chiqariladi.",
-    accent: "#10b981",
-    bg: "#ecfdf5",
-  },
-  {
-    icon: Brain,
-    title: "O‘yin orqali rivojlanish",
-    desc: "Pedagog va bolalar psixologlari tavsiyasiga ko‘ra tanlangan Montessori va muhandislik to‘plamlari bolaning diqqati hamda ijodkorligini kuchaytiradi.",
-    accent: "#6366f1",
-    bg: "#eef2ff",
-  },
-  {
-    icon: Heart,
-    title: "Mehr bilan saralangan kolleksiya",
-    desc: "Biz shunchaki o‘yinchoq sotmaymiz — farzandingiz uzoq yillar davomida eslab yuradigan iliq bolalik xotiralarini yaratishga ko‘maklashamiz.",
-    accent: "#ff6f61",
-    bg: "#fff1f0",
-  },
-];
-
-const QUALITY_STEPS = [
-  "Ishlab chiqaruvchi zavodlarning xalqaro sifat sertifikatlarini tekshirish",
-  "Har bir partiyani o‘tkir qirralar va mayda detallar xavfsizligi bo‘yicha ko‘rikdan o‘tkazish",
-  "Bolaning yosh toifasiga mosligini aniq belgilash va ota-onalarga tavsiya berish",
-  "Buyurtmani ekologik quti va bayramona sovg‘a o‘ramida tayyorlash",
-];
+import { useToys } from "../context/ToyContext";
 
 const About = () => {
+  const { t } = useToys();
+
+  const stats = [
+    {
+      icon: Smile,
+      value: "5 000+",
+      label: t("about.stat1"),
+      color: "#ff6f61",
+      bg: "rgba(255, 111, 97, 0.14)",
+    },
+    {
+      icon: Award,
+      value: "6+",
+      label: t("about.stat2"),
+      color: "#6366f1",
+      bg: "rgba(99, 102, 241, 0.14)",
+    },
+    {
+      icon: ShieldCheck,
+      value: "EN-71",
+      label: t("about.stat3"),
+      color: "#10b981",
+      bg: "rgba(16, 185, 129, 0.14)",
+    },
+    {
+      icon: Users,
+      value: "98%",
+      label: t("about.stat4"),
+      color: "#f59e0b",
+      bg: "rgba(245, 158, 11, 0.14)",
+    },
+  ];
+
+  const values = [
+    {
+      icon: Leaf,
+      title: t("about.v1Title"),
+      desc: t("about.v1Desc"),
+      accent: "#10b981",
+      bg: "rgba(16, 185, 129, 0.14)",
+    },
+    {
+      icon: Brain,
+      title: t("about.v2Title"),
+      desc: t("about.v2Desc"),
+      accent: "#6366f1",
+      bg: "rgba(99, 102, 241, 0.14)",
+    },
+    {
+      icon: Heart,
+      title: t("about.v3Title"),
+      desc: t("about.v3Desc"),
+      accent: "#ff6f61",
+      bg: "rgba(255, 111, 97, 0.14)",
+    },
+  ];
+
+  const qualitySteps = [
+    t("about.q1"),
+    t("about.q2"),
+    t("about.q3"),
+    t("about.q4"),
+  ];
+
   return (
     <>
       <style>{`
@@ -73,6 +100,16 @@ const About = () => {
           padding: 46px 42px;
           border: 1px solid rgba(255, 111, 97, 0.14);
           margin-bottom: 48px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-about-hero {
+          background: linear-gradient(
+            135deg,
+            rgba(30, 41, 59, 0.96) 0%,
+            rgba(30, 27, 75, 0.78) 100%
+          );
+          border-color: rgba(148, 163, 184, 0.16);
         }
 
         .ts-about-pill {
@@ -89,6 +126,12 @@ const About = () => {
           box-shadow: 0 6px 16px rgba(30, 27, 75, 0.05);
         }
 
+        body.ts-dark .ts-about-pill {
+          background: rgba(255, 111, 97, 0.16);
+          color: #ff8a7a;
+          box-shadow: none;
+        }
+
         .ts-about-title {
           margin: 0 0 18px;
           font-size: clamp(2rem, 3.6vw, 2.9rem);
@@ -96,6 +139,10 @@ const About = () => {
           line-height: 1.15;
           color: #1e1b4b;
           letter-spacing: -0.03em;
+        }
+
+        body.ts-dark .ts-about-title {
+          color: #f8fafc;
         }
 
         .ts-about-title span {
@@ -107,6 +154,10 @@ const About = () => {
           font-size: 1.03rem;
           line-height: 1.72;
           color: #4b5563;
+        }
+
+        body.ts-dark .ts-about-lead {
+          color: #94a3b8;
         }
 
         .ts-about-cta-row {
@@ -146,6 +197,17 @@ const About = () => {
           font-weight: 700;
           font-size: 0.96rem;
           border: 1.5px solid rgba(30, 27, 75, 0.14);
+          transition: all 0.2s ease;
+        }
+
+        body.ts-dark .ts-about-btn-outline {
+          background: #0f172a;
+          color: #f8fafc;
+          border-color: rgba(148, 163, 184, 0.22);
+        }
+
+        body.ts-dark .ts-about-btn-outline:hover {
+          background: #1e293b;
         }
 
         .ts-about-visual {
@@ -157,6 +219,11 @@ const About = () => {
           overflow: hidden;
           box-shadow: 0 24px 50px rgba(30, 27, 75, 0.14);
           border: 6px solid #ffffff;
+        }
+
+        body.ts-dark .ts-about-img-frame {
+          border-color: #1e293b;
+          box-shadow: 0 24px 50px rgba(2, 6, 23, 0.55);
         }
 
         .ts-about-img-frame img {
@@ -183,6 +250,13 @@ const About = () => {
           line-height: 1.5;
         }
 
+        body.ts-dark .ts-about-quote-card {
+          background: rgba(15, 23, 42, 0.94);
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #e2e8f0;
+          box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6);
+        }
+
         /* STATS */
         .ts-about-stats {
           display: grid;
@@ -198,6 +272,13 @@ const About = () => {
           text-align: center;
           border: 1px solid rgba(30, 27, 75, 0.07);
           box-shadow: 0 10px 26px rgba(30, 27, 75, 0.04);
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-about-stat-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
         }
 
         .ts-about-stat-icon {
@@ -218,10 +299,18 @@ const About = () => {
           margin-bottom: 4px;
         }
 
+        body.ts-dark .ts-about-stat-card strong {
+          color: #f8fafc;
+        }
+
         .ts-about-stat-card span {
           font-size: 0.88rem;
           color: #6b7280;
           font-weight: 600;
+        }
+
+        body.ts-dark .ts-about-stat-card span {
+          color: #94a3b8;
         }
 
         /* VALUES */
@@ -241,6 +330,10 @@ const About = () => {
           margin-bottom: 8px;
         }
 
+        body.ts-dark .ts-about-tag {
+          color: #818cf8;
+        }
+
         .ts-about-h2 {
           margin: 0 0 12px;
           font-size: clamp(1.7rem, 3vw, 2.25rem);
@@ -248,11 +341,19 @@ const About = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-about-h2 {
+          color: #f8fafc;
+        }
+
         .ts-about-sub {
           margin: 0;
           color: #6b7280;
           font-size: 0.98rem;
           line-height: 1.6;
+        }
+
+        body.ts-dark .ts-about-sub {
+          color: #94a3b8;
         }
 
         .ts-about-values {
@@ -268,6 +369,13 @@ const About = () => {
           padding: 30px 26px;
           border: 1px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 12px 30px rgba(30, 27, 75, 0.05);
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-about-value-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
         }
 
         .ts-about-value-icon {
@@ -287,11 +395,19 @@ const About = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-about-value-card h3 {
+          color: #f8fafc;
+        }
+
         .ts-about-value-card p {
           margin: 0;
           font-size: 0.93rem;
           line-height: 1.65;
           color: #6b7280;
+        }
+
+        body.ts-dark .ts-about-value-card p {
+          color: #94a3b8;
         }
 
         /* QUALITY GUARANTEE BOX */
@@ -304,6 +420,11 @@ const About = () => {
           grid-template-columns: 1fr 1.15fr;
           align-items: center;
           gap: 36px;
+        }
+
+        body.ts-dark .ts-about-quality {
+          background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+          border: 1px solid rgba(129, 140, 248, 0.24);
         }
 
         .ts-about-quality h2 {
@@ -378,23 +499,21 @@ const About = () => {
           <div>
             <div className="ts-about-pill">
               <Sparkles size={15} />
-              <span>ToyShop hikoyasi</span>
+              <span>{t("about.pill")}</span>
             </div>
             <h1 className="ts-about-title">
-              Bolalikni <span>mehr va sifat</span> bilan boyitamiz
+              {t("about.titleStart")}{" "}
+              <span>{t("about.titleAccent")}</span>{" "}
+              {t("about.titleEnd")}
             </h1>
-            <p className="ts-about-lead">
-              ToyShop 2020-yilda Toshkentda ota-onalarga farzandlari uchun
-              xavfsiz, ekologik toza va rivojlantiruvchi o‘yinchoqlarni bir
-              joyda topish imkonini yaratish maqsadida tashkil etilgan.
-            </p>
+            <p className="ts-about-lead">{t("about.lead")}</p>
             <div className="ts-about-cta-row">
               <Link to="/catalog" className="ts-about-btn-primary">
-                <span>Katalogni ko‘rish</span>
+                <span>{t("home.ctaCatalog")}</span>
                 <ArrowRight size={18} />
               </Link>
               <Link to="/delivery" className="ts-about-btn-outline">
-                <span>Yetkazib berish shartlari</span>
+                <span>{t("about.deliveryBtn")}</span>
               </Link>
             </div>
           </div>
@@ -403,19 +522,16 @@ const About = () => {
             <div className="ts-about-img-frame">
               <img
                 src="https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=950&q=85"
-                alt="ToyShop yog'och o'yinchoqlar ustaxonasi"
+                alt="ToyShop workshop"
               />
             </div>
-            <div className="ts-about-quote-card">
-              “Yaxshi o‘yinchoq bolaga tayyor javob bermaydi — u bolani o‘ylashga,
-              kashf qilishga va yaratishga undaydi.”
-            </div>
+            <div className="ts-about-quote-card">{t("about.quote")}</div>
           </div>
         </motion.section>
 
         {/* STATS */}
-        <section className="ts-about-stats" aria-label="ToyShop natijalari">
-          {STATS.map((stat, idx) => {
+        <section className="ts-about-stats" aria-label={t("about.pill")}>
+          {stats.map((stat, idx) => {
             const Icon = stat.icon;
             return (
               <motion.div
@@ -442,16 +558,13 @@ const About = () => {
         {/* VALUES */}
         <section>
           <div className="ts-about-section-head">
-            <span className="ts-about-tag">Bizning tamoyillar</span>
-            <h2 className="ts-about-h2">ToyShop nimasi bilan ajralib turadi?</h2>
-            <p className="ts-about-sub">
-              Do‘konimiz peshtaxtasiga chiqadigan har bir mahsulot uch bosqichli
-              sifat va foydalilik mezonidan o‘tadi.
-            </p>
+            <span className="ts-about-tag">{t("about.principlesTag")}</span>
+            <h2 className="ts-about-h2">{t("about.principlesTitle")}</h2>
+            <p className="ts-about-sub">{t("about.principlesSub")}</p>
           </div>
 
           <div className="ts-about-values">
-            {VALUES.map((item, idx) => {
+            {values.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <motion.div
@@ -485,16 +598,12 @@ const About = () => {
           transition={{ duration: 0.5 }}
         >
           <div>
-            <h2>Sifat va xavfsizlik nazorati</h2>
-            <p>
-              Ota-onalar xotirjamligi biz uchun birinchi o‘rinda. Shu bois barcha
-              mahsulotlarimiz bolalar yoshiga mos ravishda tekshirilib, kafolat
-              bilan taqdim etiladi.
-            </p>
+            <h2>{t("about.qualityTitle")}</h2>
+            <p>{t("about.qualityDesc")}</p>
           </div>
 
           <ul className="ts-about-checklist">
-            {QUALITY_STEPS.map((step) => (
+            {qualitySteps.map((step) => (
               <li key={step}>
                 <CheckCircle2
                   size={20}

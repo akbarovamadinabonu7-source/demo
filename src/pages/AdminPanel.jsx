@@ -22,7 +22,6 @@ import {
   ShoppingBag,
   User,
   Phone,
-  MapPin,
   CreditCard,
   Gift,
   Clock,
@@ -37,20 +36,11 @@ const FALLBACK_IMAGE =
 
 const ORDER_STATUS_STORAGE_KEY = "toyshop_order_statuses_v1";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("uz-UZ").format(price) + " so‘m";
-
 const EMPTY_FORM = {
   name: "",
   price: "",
   image: "",
   description: "",
-};
-
-const getDeliveryLabel = (method) => {
-  if (method === "region") return "Viloyatlar";
-  if (method === "pickup") return "Do‘kondan olib ketish";
-  return "Toshkent shahri";
 };
 
 const AdminPanel = () => {
@@ -64,6 +54,10 @@ const AdminPanel = () => {
     updateToy,
     deleteToy,
     showToast,
+    t,
+    lang,
+    getLocalizedToy,
+    formatPrice,
   } = useToys();
 
   const [activeTab, setActiveTab] = useState("products"); // "products" | "orders"
@@ -73,7 +67,6 @@ const AdminPanel = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
-  // Buyurtmalar uchun qidiruv va holat boshqaruvi
   const [orderSearch, setOrderSearch] = useState("");
   const [orderStatusFilter, setOrderStatusFilter] = useState("all"); // "all" | "new" | "delivered"
   const [orderStatuses, setOrderStatuses] = useState(() => {
@@ -96,19 +89,30 @@ const AdminPanel = () => {
         JSON.stringify(orderStatuses)
       );
     } catch (err) {
-      console.error("Buyurtma holatini saqlashda xatolik:", err);
+      console.error("Status save error:", err);
     }
   }, [orderStatuses]);
 
+  const getDeliveryLabel = (method) => {
+    if (method === "region") return t("cart.delRegion");
+    if (method === "pickup") return t("cart.delPickup");
+    return t("cart.delTashkent");
+  };
+
+  const localizedToys = useMemo(
+    () => toys.map((toy) => getLocalizedToy(toy)),
+    [toys, lang]
+  );
+
   const filteredToys = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return toys;
-    return toys.filter(
+    if (!q) return localizedToys;
+    return localizedToys.filter(
       (toy) =>
         toy.name.toLowerCase().includes(q) ||
         toy.description.toLowerCase().includes(q)
     );
-  }, [toys, searchQuery]);
+  }, [localizedToys, searchQuery]);
 
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
@@ -174,9 +178,9 @@ const AdminPanel = () => {
     setOrderStatuses((prev) => ({ ...prev, [order.id]: next }));
     if (showToast) {
       showToast(
-        next === "delivered"
-          ? `#${order.orderNumber} buyurtma "Yetkazildi" deb belgilandi`
-          : `#${order.orderNumber} buyurtma "Yangi" holatiga qaytarildi`,
+        `#${order.orderNumber} — ${
+          next === "delivered" ? t("admin.statusDone") : t("admin.statusNew")
+        }`,
         next === "delivered" ? "success" : "info"
       );
     }
@@ -193,14 +197,12 @@ const AdminPanel = () => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setFormError("Iltimos, faqat rasm faylini tanlang (JPG, PNG, WEBP).");
+      setFormError("JPG, PNG, WEBP");
       return;
     }
 
     if (file.size > 1.5 * 1024 * 1024) {
-      setFormError(
-        "Brauzer xotirasi to‘lib qolmasligi uchun 1.5 MB dan kichik rasm yuklang yoki rasm URL manzilini kiriting."
-      );
+      setFormError("Max 1.5 MB");
       return;
     }
 
@@ -216,18 +218,18 @@ const AdminPanel = () => {
     e.preventDefault();
 
     if (!form.name.trim()) {
-      setFormError("Mahsulot nomini kiriting.");
+      setFormError(t("admin.nameLabel"));
       return;
     }
 
     const numericPrice = Number(form.price);
     if (!form.price || Number.isNaN(numericPrice) || numericPrice <= 0) {
-      setFormError("Mahsulot narxini to‘g‘ri kiriting (0 dan katta son).");
+      setFormError(t("admin.priceLabel"));
       return;
     }
 
     if (!form.description.trim()) {
-      setFormError("Mahsulot haqida qisqacha izoh yozing.");
+      setFormError(t("admin.descLabel"));
       return;
     }
 
@@ -246,12 +248,13 @@ const AdminPanel = () => {
   };
 
   const handleStartEdit = (toy) => {
-    setEditingId(toy.id);
+    const rawToy = toys.find((item) => item.id === toy.id) || toy;
+    setEditingId(rawToy.id);
     setForm({
-      name: toy.name,
-      price: String(toy.price),
-      image: toy.image,
-      description: toy.description,
+      name: rawToy.name,
+      price: String(rawToy.price),
+      image: rawToy.image,
+      description: rawToy.description,
     });
     setFormError("");
     setDeleteConfirmId(null);
@@ -288,6 +291,12 @@ const AdminPanel = () => {
             text-align: center;
             border: 1px solid rgba(239, 68, 68, 0.18);
             box-shadow: 0 22px 50px rgba(30, 27, 75, 0.08);
+            transition: background 0.3s ease, border-color 0.3s ease;
+          }
+          body.ts-dark .ts-guard-card {
+            background: #1e293b;
+            border-color: rgba(239, 68, 68, 0.32);
+            box-shadow: 0 24px 55px rgba(2, 6, 23, 0.55);
           }
           .ts-guard-icon {
             width: 68px;
@@ -300,17 +309,26 @@ const AdminPanel = () => {
             justify-content: center;
             margin: 0 auto 18px;
           }
+          body.ts-dark .ts-guard-icon {
+            background: rgba(239, 68, 68, 0.16);
+          }
           .ts-guard-card h1 {
             margin: 0 0 10px;
             font-size: 1.6rem;
             font-weight: 800;
             color: #1e1b4b;
           }
+          body.ts-dark .ts-guard-card h1 {
+            color: #f8fafc;
+          }
           .ts-guard-card p {
             margin: 0 0 26px;
             color: #6b7280;
             font-size: 0.96rem;
             line-height: 1.6;
+          }
+          body.ts-dark .ts-guard-card p {
+            color: #94a3b8;
           }
           .ts-guard-actions {
             display: flex;
@@ -346,6 +364,11 @@ const AdminPanel = () => {
             font-weight: 700;
             font-size: 0.95rem;
           }
+          body.ts-dark .ts-guard-home-btn {
+            background: #0f172a;
+            border-color: rgba(148, 163, 184, 0.22);
+            color: #e2e8f0;
+          }
         `}</style>
 
         <div className="ts-guard-wrap">
@@ -357,11 +380,8 @@ const AdminPanel = () => {
             <div className="ts-guard-icon">
               <ShieldAlert size={34} />
             </div>
-            <h1>Admin ruxsati talab etiladi</h1>
-            <p>
-              Ushbu sahifada o‘yinchoqlarni boshqarish va mijozlar buyurtmalarini
-              ko‘rish uchun avval admin login va paroli bilan tizimga kiring.
-            </p>
+            <h1>{t("admin.guardTitle")}</h1>
+            <p>{t("admin.guardDesc")}</p>
             <div className="ts-guard-actions">
               <button
                 type="button"
@@ -369,11 +389,11 @@ const AdminPanel = () => {
                 onClick={openLoginModal}
               >
                 <ShieldCheck size={18} />
-                <span>Admin Kirish</span>
+                <span>{t("nav.adminLogin")}</span>
               </button>
               <Link to="/" className="ts-guard-home-btn">
                 <ArrowLeft size={17} />
-                <span>Bosh sahifaga</span>
+                <span>{t("admin.backHome")}</span>
               </Link>
             </div>
           </motion.div>
@@ -404,6 +424,11 @@ const AdminPanel = () => {
           flex-wrap: wrap;
           margin-bottom: 26px;
           box-shadow: 0 20px 44px rgba(30, 27, 75, 0.18);
+        }
+
+        body.ts-dark .ts-admin-header {
+          background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+          border: 1px solid rgba(129, 140, 248, 0.24);
         }
 
         .ts-admin-badge {
@@ -471,6 +496,13 @@ const AdminPanel = () => {
           align-items: center;
           justify-content: space-between;
           gap: 12px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-admin-stat {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
         }
 
         .ts-admin-stat span {
@@ -481,10 +513,18 @@ const AdminPanel = () => {
           margin-bottom: 4px;
         }
 
+        body.ts-dark .ts-admin-stat span {
+          color: #94a3b8;
+        }
+
         .ts-admin-stat strong {
-          font-size: 1.25rem;
+          font-size: 1.22rem;
           font-weight: 800;
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-admin-stat strong {
+          color: #f8fafc;
         }
 
         /* SECTION TABS */
@@ -499,6 +539,11 @@ const AdminPanel = () => {
           box-shadow: 0 8px 22px rgba(30, 27, 75, 0.04);
           margin-bottom: 26px;
           flex-wrap: wrap;
+        }
+
+        body.ts-dark .ts-admin-tabs {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
         }
 
         .ts-admin-tab-btn {
@@ -516,6 +561,10 @@ const AdminPanel = () => {
           cursor: pointer;
           transition: color 0.2s ease;
           z-index: 1;
+        }
+
+        body.ts-dark .ts-admin-tab-btn {
+          color: #cbd5e1;
         }
 
         .ts-admin-tab-btn.active {
@@ -540,6 +589,11 @@ const AdminPanel = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-tab-count {
+          background: rgba(148, 163, 184, 0.18);
+          color: #f8fafc;
+        }
+
         .ts-admin-tab-btn.active .ts-tab-count {
           background: rgba(255, 255, 255, 0.25);
           color: #ffffff;
@@ -562,6 +616,13 @@ const AdminPanel = () => {
           box-shadow: 0 14px 36px rgba(30, 27, 75, 0.05);
           position: sticky;
           top: 88px;
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-admin-form-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
         }
 
         .ts-admin-form-card.is-editing {
@@ -573,17 +634,22 @@ const AdminPanel = () => {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 8px;
           margin-bottom: 20px;
         }
 
         .ts-af-head h2 {
           margin: 0;
-          font-size: 1.25rem;
+          font-size: 1.22rem;
           font-weight: 800;
           color: #1e1b4b;
           display: flex;
           align-items: center;
           gap: 8px;
+        }
+
+        body.ts-dark .ts-af-head h2 {
+          color: #f8fafc;
         }
 
         .ts-af-cancel-pill {
@@ -598,6 +664,11 @@ const AdminPanel = () => {
           font-size: 0.78rem;
           font-weight: 700;
           cursor: pointer;
+        }
+
+        body.ts-dark .ts-af-cancel-pill {
+          background: rgba(239, 68, 68, 0.2);
+          color: #fca5a5;
         }
 
         .ts-af-form {
@@ -618,6 +689,10 @@ const AdminPanel = () => {
           color: #374151;
         }
 
+        body.ts-dark .ts-af-label {
+          color: #e2e8f0;
+        }
+
         .ts-af-input-box {
           position: relative;
           display: flex;
@@ -629,6 +704,10 @@ const AdminPanel = () => {
           left: 13px;
           color: #9ca3af;
           pointer-events: none;
+        }
+
+        body.ts-dark .ts-af-icon {
+          color: #64748b;
         }
 
         .ts-af-input,
@@ -645,6 +724,18 @@ const AdminPanel = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-af-input,
+        body.ts-dark .ts-af-textarea {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
+        body.ts-dark .ts-af-input::placeholder,
+        body.ts-dark .ts-af-textarea::placeholder {
+          color: #64748b;
+        }
+
         .ts-af-textarea {
           min-height: 92px;
           resize: vertical;
@@ -655,6 +746,11 @@ const AdminPanel = () => {
           background: #ffffff;
           border-color: #ff6f61;
           box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.12);
+        }
+
+        body.ts-dark .ts-af-input:focus,
+        body.ts-dark .ts-af-textarea:focus {
+          background: #0f172a;
         }
 
         .ts-af-upload-row {
@@ -679,10 +775,22 @@ const AdminPanel = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-af-file-btn {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.3);
+          color: #cbd5e1;
+        }
+
         .ts-af-file-btn:hover {
           border-color: #6366f1;
           color: #4f46e5;
           background: #eef2ff;
+        }
+
+        body.ts-dark .ts-af-file-btn:hover {
+          border-color: #818cf8;
+          color: #a5b4fc;
+          background: rgba(99, 102, 241, 0.18);
         }
 
         .ts-af-preview {
@@ -692,6 +800,11 @@ const AdminPanel = () => {
           overflow: hidden;
           border: 1px solid #e5e7eb;
           background: #f3f4f6;
+        }
+
+        body.ts-dark .ts-af-preview {
+          border-color: rgba(148, 163, 184, 0.22);
+          background: #0f172a;
         }
 
         .ts-af-preview img {
@@ -730,6 +843,12 @@ const AdminPanel = () => {
           font-weight: 600;
         }
 
+        body.ts-dark .ts-af-error {
+          background: rgba(239, 68, 68, 0.16);
+          border-color: rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
+        }
+
         .ts-af-submit {
           display: inline-flex;
           align-items: center;
@@ -763,6 +882,13 @@ const AdminPanel = () => {
           padding: 28px;
           border: 1px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 14px 36px rgba(30, 27, 75, 0.04);
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-admin-list-panel {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
         }
 
         .ts-al-top {
@@ -781,6 +907,10 @@ const AdminPanel = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-al-top h2 {
+          color: #f8fafc;
+        }
+
         .ts-al-search {
           position: relative;
           min-width: 250px;
@@ -796,6 +926,10 @@ const AdminPanel = () => {
           color: #9ca3af;
         }
 
+        body.ts-dark .ts-al-search svg {
+          color: #64748b;
+        }
+
         .ts-al-search input {
           width: 100%;
           padding: 10px 14px 10px 38px;
@@ -803,12 +937,27 @@ const AdminPanel = () => {
           border: 1.5px solid #e5e7eb;
           background: #f9fafb;
           font-size: 0.9rem;
+          color: #111827;
           outline: none;
+        }
+
+        body.ts-dark .ts-al-search input {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f8fafc;
+        }
+
+        body.ts-dark .ts-al-search input::placeholder {
+          color: #64748b;
         }
 
         .ts-al-search input:focus {
           background: #ffffff;
           border-color: #6366f1;
+        }
+
+        body.ts-dark .ts-al-search input:focus {
+          background: #0f172a;
         }
 
         .ts-al-items {
@@ -829,15 +978,30 @@ const AdminPanel = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-al-item {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-al-item:hover {
           background: #ffffff;
           border-color: rgba(99, 102, 241, 0.25);
           box-shadow: 0 8px 22px rgba(30, 27, 75, 0.05);
         }
 
+        body.ts-dark .ts-al-item:hover {
+          background: #162033;
+          border-color: rgba(129, 140, 248, 0.35);
+        }
+
         .ts-al-item.is-active-edit {
           background: #eef2ff;
           border-color: #6366f1;
+        }
+
+        body.ts-dark .ts-al-item.is-active-edit {
+          background: rgba(99, 102, 241, 0.18);
+          border-color: #818cf8;
         }
 
         .ts-al-thumb {
@@ -853,6 +1017,10 @@ const AdminPanel = () => {
           font-size: 1.04rem;
           font-weight: 800;
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-al-info h3 {
+          color: #f8fafc;
         }
 
         .ts-al-price {
@@ -872,6 +1040,10 @@ const AdminPanel = () => {
           -webkit-box-orient: vertical;
           overflow: hidden;
           line-height: 1.45;
+        }
+
+        body.ts-dark .ts-al-desc {
+          color: #94a3b8;
         }
 
         .ts-al-actions {
@@ -903,6 +1075,11 @@ const AdminPanel = () => {
           color: #4f46e5;
         }
 
+        body.ts-dark .ts-al-btn-edit {
+          background: rgba(99, 102, 241, 0.2);
+          color: #a5b4fc;
+        }
+
         .ts-al-btn-edit:hover {
           background: #4f46e5;
           color: #ffffff;
@@ -911,6 +1088,11 @@ const AdminPanel = () => {
         .ts-al-btn-del {
           background: #fef2f2;
           color: #ef4444;
+        }
+
+        body.ts-dark .ts-al-btn-del {
+          background: rgba(239, 68, 68, 0.18);
+          color: #fca5a5;
         }
 
         .ts-al-btn-del:hover {
@@ -928,11 +1110,20 @@ const AdminPanel = () => {
           color: #374151;
         }
 
+        body.ts-dark .ts-al-btn-cancel {
+          background: #334155;
+          color: #e2e8f0;
+        }
+
         .ts-al-empty {
           text-align: center;
           padding: 44px 20px;
           color: #6b7280;
           font-size: 0.95rem;
+        }
+
+        body.ts-dark .ts-al-empty {
+          color: #94a3b8;
         }
 
         /* ORDERS SECTION */
@@ -942,6 +1133,13 @@ const AdminPanel = () => {
           padding: 28px;
           border: 1px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 14px 36px rgba(30, 27, 75, 0.04);
+          transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.ts-dark .ts-orders-panel {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
         }
 
         .ts-ord-toolbar {
@@ -972,9 +1170,21 @@ const AdminPanel = () => {
           transition: all 0.2s ease;
         }
 
+        body.ts-dark .ts-ord-filter-pill {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #cbd5e1;
+        }
+
         .ts-ord-filter-pill.active {
           background: #1e1b4b;
           border-color: #1e1b4b;
+          color: #ffffff;
+        }
+
+        body.ts-dark .ts-ord-filter-pill.active {
+          background: #6366f1;
+          border-color: #6366f1;
           color: #ffffff;
         }
 
@@ -989,7 +1199,12 @@ const AdminPanel = () => {
           border: 1.5px solid #eef2ff;
           background: #fcfcff;
           padding: 22px;
-          transition: box-shadow 0.2s ease, border-color 0.2s ease;
+          transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.25s ease;
+        }
+
+        body.ts-dark .ts-ord-card {
+          background: #0f172a;
+          border-color: rgba(129, 140, 248, 0.22);
         }
 
         .ts-ord-card:hover {
@@ -1002,6 +1217,11 @@ const AdminPanel = () => {
           border-color: #e2e8f0;
         }
 
+        body.ts-dark .ts-ord-card.is-delivered {
+          background: #0b1120;
+          border-color: rgba(148, 163, 184, 0.14);
+        }
+
         .ts-ord-card-head {
           display: flex;
           align-items: center;
@@ -1011,6 +1231,10 @@ const AdminPanel = () => {
           padding-bottom: 14px;
           border-bottom: 1px solid #e5e7eb;
           margin-bottom: 16px;
+        }
+
+        body.ts-dark .ts-ord-card-head {
+          border-bottom-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-ord-id-group {
@@ -1029,6 +1253,11 @@ const AdminPanel = () => {
           border-radius: 10px;
         }
 
+        body.ts-dark .ts-ord-number {
+          background: rgba(99, 102, 241, 0.22);
+          color: #a5b4fc;
+        }
+
         .ts-ord-date {
           display: inline-flex;
           align-items: center;
@@ -1036,6 +1265,10 @@ const AdminPanel = () => {
           font-size: 0.83rem;
           color: #6b7280;
           font-weight: 600;
+        }
+
+        body.ts-dark .ts-ord-date {
+          color: #94a3b8;
         }
 
         .ts-ord-status-badge {
@@ -1054,10 +1287,22 @@ const AdminPanel = () => {
           border: 1px solid #fecdd3;
         }
 
+        body.ts-dark .ts-ord-status-badge.is-new {
+          background: rgba(244, 63, 94, 0.16);
+          color: #fda4af;
+          border-color: rgba(244, 63, 94, 0.35);
+        }
+
         .ts-ord-status-badge.is-done {
           background: #ecfdf5;
           color: #059669;
           border: 1px solid #a7f3d0;
+        }
+
+        body.ts-dark .ts-ord-status-badge.is-done {
+          background: rgba(16, 185, 129, 0.16);
+          color: #6ee7b7;
+          border-color: rgba(16, 185, 129, 0.35);
         }
 
         .ts-ord-status-toggle {
@@ -1087,6 +1332,11 @@ const AdminPanel = () => {
           color: #374151;
         }
 
+        body.ts-dark .ts-ord-status-toggle.to-new {
+          background: #334155;
+          color: #e2e8f0;
+        }
+
         .ts-ord-body-grid {
           display: grid;
           grid-template-columns: 1fr 1.25fr;
@@ -1105,6 +1355,11 @@ const AdminPanel = () => {
           font-size: 0.88rem;
         }
 
+        body.ts-dark .ts-ord-customer-box {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.16);
+        }
+
         .ts-ord-c-row {
           display: flex;
           align-items: flex-start;
@@ -1113,10 +1368,18 @@ const AdminPanel = () => {
           line-height: 1.45;
         }
 
+        body.ts-dark .ts-ord-c-row {
+          color: #cbd5e1;
+        }
+
         .ts-ord-c-row svg {
           color: #6366f1;
           flex-shrink: 0;
           margin-top: 2px;
+        }
+
+        body.ts-dark .ts-ord-c-row svg {
+          color: #818cf8;
         }
 
         .ts-ord-items-box {
@@ -1129,6 +1392,11 @@ const AdminPanel = () => {
           gap: 10px;
         }
 
+        body.ts-dark .ts-ord-items-box {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.16);
+        }
+
         .ts-ord-item-line {
           display: flex;
           align-items: center;
@@ -1136,6 +1404,10 @@ const AdminPanel = () => {
           gap: 10px;
           padding-bottom: 8px;
           border-bottom: 1px dashed #f1f5f9;
+        }
+
+        body.ts-dark .ts-ord-item-line {
+          border-bottom-color: rgba(148, 163, 184, 0.14);
         }
 
         .ts-ord-item-left {
@@ -1157,9 +1429,17 @@ const AdminPanel = () => {
           color: #1e1b4b;
         }
 
+        body.ts-dark .ts-ord-item-left strong {
+          color: #f8fafc;
+        }
+
         .ts-ord-item-left span {
           font-size: 0.78rem;
           color: #6b7280;
+        }
+
+        body.ts-dark .ts-ord-item-left span {
+          color: #94a3b8;
         }
 
         .ts-ord-item-sum {
@@ -1169,6 +1449,10 @@ const AdminPanel = () => {
           white-space: nowrap;
         }
 
+        body.ts-dark .ts-ord-item-sum {
+          color: #f8fafc;
+        }
+
         .ts-ord-totals {
           display: flex;
           flex-direction: column;
@@ -1176,6 +1460,10 @@ const AdminPanel = () => {
           padding-top: 4px;
           font-size: 0.84rem;
           color: #4b5563;
+        }
+
+        body.ts-dark .ts-ord-totals {
+          color: #94a3b8;
         }
 
         .ts-ord-total-row {
@@ -1190,6 +1478,11 @@ const AdminPanel = () => {
           font-size: 0.98rem;
           font-weight: 800;
           color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-ord-total-row.is-grand {
+          border-top-color: rgba(148, 163, 184, 0.2);
+          color: #f8fafc;
         }
 
         .ts-ord-total-row.is-grand strong {
@@ -1221,7 +1514,7 @@ const AdminPanel = () => {
             grid-column: 1 / -1;
             justify-content: flex-end;
             padding-top: 8px;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
           }
         }
       `}</style>
@@ -1236,13 +1529,10 @@ const AdminPanel = () => {
           <div>
             <div className="ts-admin-badge">
               <Sparkles size={14} />
-              <span>Admin sessiya faol (salom)</span>
+              <span>{t("admin.sessionActive")}</span>
             </div>
-            <h1>ToyShop Boshqaruv Paneli</h1>
-            <p>
-              O‘yinchoqlar katalogini tahrirlang va mijozlar rasmiylashtirgan
-              buyurtmalarni kuzatib boring.
-            </p>
+            <h1>{t("admin.title")}</h1>
+            <p>{t("admin.subtitle")}</p>
           </div>
 
           <button
@@ -1251,7 +1541,7 @@ const AdminPanel = () => {
             onClick={handleLogout}
           >
             <LogOut size={17} />
-            <span>Tizimdan chiqish</span>
+            <span>{t("admin.logoutBtn")}</span>
           </button>
         </motion.div>
 
@@ -1259,15 +1549,15 @@ const AdminPanel = () => {
         <div className="ts-admin-stats">
           <div className="ts-admin-stat">
             <div>
-              <span>Jami mahsulotlar</span>
-              <strong>{stats.count} ta</strong>
+              <span>{t("admin.statProducts")}</span>
+              <strong>{stats.count}</strong>
             </div>
             <Package size={25} color="#ff6f61" />
           </div>
 
           <div className="ts-admin-stat">
             <div>
-              <span>O‘rtacha narx</span>
+              <span>{t("admin.statAvg")}</span>
               <strong>{formatPrice(stats.avgPrice)}</strong>
             </div>
             <DollarSign size={25} color="#6366f1" />
@@ -1275,10 +1565,11 @@ const AdminPanel = () => {
 
           <div className="ts-admin-stat">
             <div>
-              <span>Jami buyurtmalar</span>
+              <span>{t("admin.statOrders")}</span>
               <strong>
-                {stats.ordersCount} ta{" "}
-                {stats.newOrdersCount > 0 && `(${stats.newOrdersCount} yangi)`}
+                {stats.ordersCount}{" "}
+                {stats.newOrdersCount > 0 &&
+                  `(${stats.newOrdersCount} ${t("admin.statNew")})`}
               </strong>
             </div>
             <ShoppingBag size={25} color="#f59e0b" />
@@ -1286,7 +1577,7 @@ const AdminPanel = () => {
 
           <div className="ts-admin-stat">
             <div>
-              <span>Umumiy tushum</span>
+              <span>{t("admin.statRevenue")}</span>
               <strong>{formatPrice(stats.totalRevenue)}</strong>
             </div>
             <ShieldCheck size={25} color="#10b981" />
@@ -1312,7 +1603,7 @@ const AdminPanel = () => {
               />
             )}
             <Package size={17} />
-            <span>O‘yinchoqlar</span>
+            <span>{t("admin.tabProducts")}</span>
             <span className="ts-tab-count">{toys.length}</span>
           </button>
 
@@ -1333,7 +1624,7 @@ const AdminPanel = () => {
               />
             )}
             <ShoppingBag size={17} />
-            <span>Mijozlar buyurtmalari</span>
+            <span>{t("admin.tabOrders")}</span>
             <span className="ts-tab-count">{orders.length}</span>
           </button>
         </div>
@@ -1353,12 +1644,12 @@ const AdminPanel = () => {
                   {editingId !== null ? (
                     <>
                       <Pencil size={19} color="#6366f1" />
-                      <span>Mahsulotni tahrirlash</span>
+                      <span>{t("admin.editTitle")}</span>
                     </>
                   ) : (
                     <>
                       <Plus size={20} color="#ff6f61" />
-                      <span>Yangi o‘yinchoq qo‘shish</span>
+                      <span>{t("admin.addTitle")}</span>
                     </>
                   )}
                 </h2>
@@ -1370,7 +1661,7 @@ const AdminPanel = () => {
                     onClick={handleCancelEdit}
                   >
                     <X size={13} />
-                    <span>Bekor qilish</span>
+                    <span>{t("admin.cancelEdit")}</span>
                   </button>
                 )}
               </div>
@@ -1378,7 +1669,7 @@ const AdminPanel = () => {
               <form className="ts-af-form" onSubmit={handleSubmit}>
                 <div className="ts-af-group">
                   <label className="ts-af-label" htmlFor="ts-af-name">
-                    Mahsulot nomi *
+                    {t("admin.nameLabel")}
                   </label>
                   <div className="ts-af-input-box">
                     <Package size={17} className="ts-af-icon" />
@@ -1387,7 +1678,7 @@ const AdminPanel = () => {
                       name="name"
                       type="text"
                       className="ts-af-input"
-                      placeholder="Masalan: Yog‘och Konstruktor"
+                      placeholder={t("admin.namePh")}
                       value={form.name}
                       onChange={handleInputChange}
                     />
@@ -1396,7 +1687,7 @@ const AdminPanel = () => {
 
                 <div className="ts-af-group">
                   <label className="ts-af-label" htmlFor="ts-af-price">
-                    Narxi (so‘mda) *
+                    {t("admin.priceLabel")}
                   </label>
                   <div className="ts-af-input-box">
                     <DollarSign size={17} className="ts-af-icon" />
@@ -1407,7 +1698,7 @@ const AdminPanel = () => {
                       min="1000"
                       step="1000"
                       className="ts-af-input"
-                      placeholder="Masalan: 250000"
+                      placeholder="250000"
                       value={form.price}
                       onChange={handleInputChange}
                     />
@@ -1416,7 +1707,7 @@ const AdminPanel = () => {
 
                 <div className="ts-af-group">
                   <label className="ts-af-label" htmlFor="ts-af-image">
-                    Mahsulot rasmi (URL yoki fayl yuklash)
+                    {t("admin.imageLabel")}
                   </label>
                   <div className="ts-af-input-box">
                     <ImageIcon size={17} className="ts-af-icon" />
@@ -1425,7 +1716,7 @@ const AdminPanel = () => {
                       name="image"
                       type="text"
                       className="ts-af-input"
-                      placeholder="https://... rasm manzilini joylang"
+                      placeholder="https://..."
                       value={form.image}
                       onChange={handleInputChange}
                     />
@@ -1445,7 +1736,7 @@ const AdminPanel = () => {
                       onClick={() => fileInputRef.current?.click()}
                     >
                       <Upload size={15} />
-                      <span>Kompyuterdan rasm yuklash</span>
+                      <span>{t("admin.uploadBtn")}</span>
                     </button>
                   </div>
 
@@ -1453,7 +1744,7 @@ const AdminPanel = () => {
                     <div className="ts-af-preview">
                       <img
                         src={form.image}
-                        alt="Oldindan ko‘rish"
+                        alt="Preview"
                         onError={(e) => {
                           e.currentTarget.src = FALLBACK_IMAGE;
                         }}
@@ -1466,7 +1757,7 @@ const AdminPanel = () => {
                           if (fileInputRef.current)
                             fileInputRef.current.value = "";
                         }}
-                        title="Rasmni olib tashlash"
+                        title="Remove"
                       >
                         <X size={14} />
                       </button>
@@ -1476,7 +1767,7 @@ const AdminPanel = () => {
 
                 <div className="ts-af-group">
                   <label className="ts-af-label" htmlFor="ts-af-desc">
-                    Mahsulot izohi *
+                    {t("admin.descLabel")}
                   </label>
                   <div
                     className="ts-af-input-box"
@@ -1491,7 +1782,7 @@ const AdminPanel = () => {
                       id="ts-af-desc"
                       name="description"
                       className="ts-af-textarea"
-                      placeholder="O‘yinchoq materiali, yosh toifasi va xususiyatlari haqida yozing..."
+                      placeholder={t("admin.descPh")}
                       value={form.description}
                       onChange={handleInputChange}
                     />
@@ -1515,12 +1806,12 @@ const AdminPanel = () => {
                   {editingId !== null ? (
                     <>
                       <Check size={18} />
-                      <span>O‘zgarishlarni saqlash</span>
+                      <span>{t("admin.saveBtn")}</span>
                     </>
                   ) : (
                     <>
                       <Plus size={18} />
-                      <span>Do‘konga qo‘shish</span>
+                      <span>{t("admin.addBtn")}</span>
                     </>
                   )}
                 </motion.button>
@@ -1530,12 +1821,14 @@ const AdminPanel = () => {
             {/* RIGHT: PRODUCT LIST */}
             <div className="ts-admin-list-panel">
               <div className="ts-al-top">
-                <h2>Mavjud o‘yinchoqlar ({filteredToys.length})</h2>
+                <h2>
+                  {t("admin.existingTitle")} ({filteredToys.length})
+                </h2>
                 <div className="ts-al-search">
                   <Search size={16} />
                   <input
                     type="text"
-                    placeholder="Ro‘yxatdan qidirish..."
+                    placeholder={t("admin.searchListPh")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -1593,7 +1886,7 @@ const AdminPanel = () => {
                                   }}
                                 >
                                   <Check size={15} />
-                                  <span>O‘chirish</span>
+                                  <span>{t("admin.deleteBtn")}</span>
                                 </button>
                                 <button
                                   type="button"
@@ -1609,16 +1902,16 @@ const AdminPanel = () => {
                                   type="button"
                                   className="ts-al-btn-edit"
                                   onClick={() => handleStartEdit(toy)}
-                                  title="Tahrirlash"
+                                  title={t("admin.editBtn")}
                                 >
                                   <Pencil size={15} />
-                                  <span>Tahrirlash</span>
+                                  <span>{t("admin.editBtn")}</span>
                                 </button>
                                 <button
                                   type="button"
                                   className="ts-al-btn-del"
                                   onClick={() => setDeleteConfirmId(toy.id)}
-                                  title="O‘chirish"
+                                  title={t("admin.deleteBtn")}
                                 >
                                   <Trash2 size={15} />
                                 </button>
@@ -1631,10 +1924,7 @@ const AdminPanel = () => {
                   </AnimatePresence>
                 </div>
               ) : (
-                <div className="ts-al-empty">
-                  Hech qanday o‘yinchoq topilmadi. Chap tarafdagi forma orqali
-                  yangi mahsulot qo‘shing.
-                </div>
+                <div className="ts-al-empty">{t("admin.emptyProducts")}</div>
               )}
             </div>
           </div>
@@ -1650,7 +1940,7 @@ const AdminPanel = () => {
                   }`}
                   onClick={() => setOrderStatusFilter("all")}
                 >
-                  Barchasi ({orders.length})
+                  {t("admin.filterAll")} ({orders.length})
                 </button>
                 <button
                   type="button"
@@ -1659,7 +1949,7 @@ const AdminPanel = () => {
                   }`}
                   onClick={() => setOrderStatusFilter("new")}
                 >
-                  Yangi ({stats.newOrdersCount})
+                  {t("admin.filterNew")} ({stats.newOrdersCount})
                 </button>
                 <button
                   type="button"
@@ -1668,7 +1958,8 @@ const AdminPanel = () => {
                   }`}
                   onClick={() => setOrderStatusFilter("delivered")}
                 >
-                  Yetkazildi ({orders.length - stats.newOrdersCount})
+                  {t("admin.filterDelivered")} (
+                  {orders.length - stats.newOrdersCount})
                 </button>
               </div>
 
@@ -1676,7 +1967,7 @@ const AdminPanel = () => {
                 <Search size={16} />
                 <input
                   type="text"
-                  placeholder="Buyurtma #, mijoz ismi yoki telefon..."
+                  placeholder={t("admin.searchOrdersPh")}
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
                 />
@@ -1714,11 +2005,13 @@ const AdminPanel = () => {
                             >
                               {isDelivered ? (
                                 <>
-                                  <CheckCircle2 size={14} /> Yetkazildi
+                                  <CheckCircle2 size={14} />{" "}
+                                  {t("admin.statusDone")}
                                 </>
                               ) : (
                                 <>
-                                  <Sparkles size={14} /> Yangi buyurtma
+                                  <Sparkles size={14} />{" "}
+                                  {t("admin.statusNew")}
                                 </>
                               )}
                             </span>
@@ -1735,11 +2028,11 @@ const AdminPanel = () => {
                             onClick={() => toggleOrderStatus(order)}
                           >
                             {isDelivered ? (
-                              <span>Yangiga qaytarish</span>
+                              <span>{t("admin.markNew")}</span>
                             ) : (
                               <>
                                 <Check size={15} />
-                                <span>Yetkazildi deb belgilash</span>
+                                <span>{t("admin.markDone")}</span>
                               </>
                             )}
                           </button>
@@ -1760,7 +2053,7 @@ const AdminPanel = () => {
                               <a
                                 href={`tel:${order.customer?.phone}`}
                                 style={{
-                                  color: "#4f46e5",
+                                  color: "#6366f1",
                                   fontWeight: 700,
                                   textDecoration: "none",
                                 }}
@@ -1791,10 +2084,10 @@ const AdminPanel = () => {
                             {order.giftWrap && (
                               <div
                                 className="ts-ord-c-row"
-                                style={{ color: "#d97706", fontWeight: 700 }}
+                                style={{ color: "#f59e0b", fontWeight: 700 }}
                               >
-                                <Gift size={16} color="#d97706" />
-                                <span>Bepul sovg‘a o‘rami bilan</span>
+                                <Gift size={16} color="#f59e0b" />
+                                <span>{t("cart.giftWrapTitle")}</span>
                               </div>
                             )}
                           </div>
@@ -1817,8 +2110,7 @@ const AdminPanel = () => {
                                   <div>
                                     <strong>{item.name}</strong>
                                     <span>
-                                      {formatPrice(item.price)} × {item.quantity}{" "}
-                                      dona
+                                      {formatPrice(item.price)} × {item.quantity}
                                     </span>
                                   </div>
                                 </div>
@@ -1830,19 +2122,19 @@ const AdminPanel = () => {
 
                             <div className="ts-ord-totals">
                               <div className="ts-ord-total-row">
-                                <span>Mahsulotlar:</span>
+                                <span>{t("cart.productsLabel")}:</span>
                                 <span>{formatPrice(order.subtotal)}</span>
                               </div>
                               <div className="ts-ord-total-row">
-                                <span>Yetkazib berish:</span>
+                                <span>{t("cart.deliveryLabel")}</span>
                                 <span>
                                   {order.deliveryFee === 0
-                                    ? "Bepul"
+                                    ? t("cart.freeWord")
                                     : formatPrice(order.deliveryFee)}
                                 </span>
                               </div>
                               <div className="ts-ord-total-row is-grand">
-                                <span>Jami to‘lov:</span>
+                                <span>{t("cart.totalLabel")}</span>
                                 <strong>{formatPrice(order.total)}</strong>
                               </div>
                             </div>
@@ -1856,8 +2148,8 @@ const AdminPanel = () => {
             ) : (
               <div className="ts-al-empty">
                 {orders.length === 0
-                  ? "Hozircha mijozlar tomonidan buyurtmalar rasmiylashtirilmagan. Savatcha orqali test buyurtma berib ko‘ring."
-                  : "Qidiruv yoki filtr bo‘yicha mos buyurtma topilmadi."}
+                  ? t("admin.emptyOrders")
+                  : t("admin.emptyFilteredOrders")}
               </div>
             )}
           </div>
