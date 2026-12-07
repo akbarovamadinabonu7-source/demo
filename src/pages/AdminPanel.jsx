@@ -28,19 +28,283 @@ import {
   CheckCircle2,
   Truck,
   Store,
+  BarChart3,
+  TrendingUp,
+  Tag,
+  Download,
+  Printer,
+  Copy,
+  Star,
+  AlertTriangle,
+  Sliders,
+  Percent,
+  Layers,
 } from "lucide-react";
 import { useToys } from "../context/ToyContext";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80";
 
-const ORDER_STATUS_STORAGE_KEY = "toyshop_order_statuses_v1";
+const STORAGE = {
+  ORDER_STATUSES: "toyshop_order_statuses_v2",
+  ORDER_NOTES: "toyshop_order_notes_v1",
+  HIDDEN_ORDERS: "toyshop_hidden_orders_v1",
+  PRODUCT_META: "toyshop_product_meta_v1",
+  PROMOS: "toyshop_promos_v1",
+  STORE_SETTINGS: "toyshop_store_settings_v1",
+};
+
+const CATEGORIES = [
+  "Montessori",
+  "Yumshoq o‘yinchoqlar",
+  "Konstruktor",
+  "STEM & Robotlar",
+  "Yog‘och o‘yinchoqlar",
+];
+
+const AGE_GROUPS = ["0–2 yosh", "3–5 yosh", "6–9 yosh", "10+ yosh"];
+
+const DEFAULT_PROMOS = [
+  { id: 1, code: "TOY2026", discount: 15, minOrder: 200000, active: true },
+  { id: 2, code: "BOLALIK10", discount: 10, minOrder: 100000, active: true },
+];
+
+const DEFAULT_SETTINGS = {
+  storePhone: "+998 (90) 123-45-67",
+  telegramAdmin: "@toyshop_uz",
+  workHours: "09:00 – 21:00",
+  freeDeliveryLimit: 300000,
+  acceptingOrders: true,
+};
 
 const EMPTY_FORM = {
   name: "",
   price: "",
+  discount: "0",
+  category: CATEGORIES[0],
+  ageGroup: AGE_GROUPS[1],
+  stock: "15",
+  featured: false,
   image: "",
   description: "",
+};
+
+const PANEL_I18N = {
+  uz: {
+    tabDashboard: "Analitika",
+    tabProducts: "O‘yinchoqlar & Ombor",
+    tabOrders: "Buyurtmalar CRM",
+    tabPromos: "Promo-kod & Sozlamalar",
+    avgOrderVal: "O‘rtacha chek",
+    lowStockCount: "kam qolgan",
+    weeklyChartTitle: "Haftalik savdo dinamikasi",
+    weeklyChartSub: "Kunlar bo‘yicha tushum va buyurtmalar faolligi",
+    topToysTitle: "Top va bestseller o‘yinchoqlar",
+    quickActionsTitle: "Tezkor boshqaruv",
+    exportProductsCsv: "Mahsulotlarni CSV yuklash",
+    exportOrdersCsv: "Buyurtmalarni CSV yuklash",
+    backupJson: "To‘liq zaxira nusxa (JSON)",
+    categoryLabel: "Kategoriya",
+    ageLabel: "Yosh toifasi",
+    stockLabel: "Ombordagi soni (dona)",
+    discountLabel: "Chegirma (%)",
+    featuredLabel: "Bestseller / Hit sifatida belgilash",
+    allCategories: "Barcha kategoriyalar",
+    lowStockOnly: "Kam qolganlar (≤5)",
+    stockWord: "Ombor",
+    duplicateBtn: "Nusxa",
+    statusNew: "Yangi",
+    statusProcessing: "Tayyorlanmoqda",
+    statusDelivered: "Yetkazildi",
+    statusCancelled: "Bekor qilindi",
+    printReceipt: "Chek",
+    notePlaceholder: "Kuryer yoki menejer uchun ichki izoh...",
+    saveNote: "Saqlash",
+    promoTitle: "Chegirma promo-kodlari",
+    promoCodePh: "KOD (masalan: YANGIYIL20)",
+    promoDiscPh: "Chegirma %",
+    promoMinPh: "Min. buyurtma (so‘m)",
+    addPromoBtn: "Promo-kod qo‘shish",
+    activeWord: "Faol",
+    pausedWord: "Nofaol",
+    settingsTitle: "Do‘kon umumiy sozlamalari",
+    acceptOrdersLabel: "Sayt orqali yangi buyurtmalarni qabul qilish",
+    saveSettingsBtn: "Sozlamalarni saqlash",
+    receiptModalTitle: "Rasmiy savdo cheki",
+    printNowBtn: "Chop etish (Print)",
+  },
+  ru: {
+    tabDashboard: "Аналитика",
+    tabProducts: "Игрушки и Склад",
+    tabOrders: "Заказы CRM",
+    tabPromos: "Промокоды и Настройки",
+    avgOrderVal: "Средний чек",
+    lowStockCount: "мало на складе",
+    weeklyChartTitle: "Недельная динамика продаж",
+    weeklyChartSub: "Выручка и активность заказов по дням",
+    topToysTitle: "Топ и бестселлеры",
+    quickActionsTitle: "Быстрые действия",
+    exportProductsCsv: "Скачать товары (CSV)",
+    exportOrdersCsv: "Скачать заказы (CSV)",
+    backupJson: "Полный бэкап (JSON)",
+    categoryLabel: "Категория",
+    ageLabel: "Возраст",
+    stockLabel: "Остаток на складе (шт.)",
+    discountLabel: "Скидка (%)",
+    featuredLabel: "Отметить как Хит / Бестселлер",
+    allCategories: "Все категории",
+    lowStockOnly: "Мало на складе (≤5)",
+    stockWord: "Склад",
+    duplicateBtn: "Копия",
+    statusNew: "Новый",
+    statusProcessing: "Готовится",
+    statusDelivered: "Доставлен",
+    statusCancelled: "Отменён",
+    printReceipt: "Чек",
+    notePlaceholder: "Внутренняя заметка для курьера или менеджера...",
+    saveNote: "Сохранить",
+    promoTitle: "Промокоды на скидку",
+    promoCodePh: "КОД (напр: SALE20)",
+    promoDiscPh: "Скидка %",
+    promoMinPh: "Мин. заказ (сум)",
+    addPromoBtn: "Добавить промокод",
+    activeWord: "Активен",
+    pausedWord: "Отключён",
+    settingsTitle: "Общие настройки магазина",
+    acceptOrdersLabel: "Принимать новые заказы через сайт",
+    saveSettingsBtn: "Сохранить настройки",
+    receiptModalTitle: "Товарный чек",
+    printNowBtn: "Печать (Print)",
+  },
+  en: {
+    tabDashboard: "Analytics",
+    tabProducts: "Toys & Inventory",
+    tabOrders: "Orders CRM",
+    tabPromos: "Promos & Settings",
+    avgOrderVal: "Avg Order Value",
+    lowStockCount: "low stock",
+    weeklyChartTitle: "Weekly Sales Performance",
+    weeklyChartSub: "Daily revenue and order activity breakdown",
+    topToysTitle: "Top & Bestseller Toys",
+    quickActionsTitle: "Quick Actions",
+    exportProductsCsv: "Export Products CSV",
+    exportOrdersCsv: "Export Orders CSV",
+    backupJson: "Full Backup (JSON)",
+    categoryLabel: "Category",
+    ageLabel: "Age Group",
+    stockLabel: "Stock Quantity (pcs)",
+    discountLabel: "Discount (%)",
+    featuredLabel: "Mark as Bestseller / Featured",
+    allCategories: "All Categories",
+    lowStockOnly: "Low Stock (≤5)",
+    stockWord: "Stock",
+    duplicateBtn: "Clone",
+    statusNew: "New",
+    statusProcessing: "Processing",
+    statusDelivered: "Delivered",
+    statusCancelled: "Cancelled",
+    printReceipt: "Receipt",
+    notePlaceholder: "Internal note for courier or manager...",
+    saveNote: "Save",
+    promoTitle: "Discount Promo Codes",
+    promoCodePh: "CODE (e.g. SAVE20)",
+    promoDiscPh: "Discount %",
+    promoMinPh: "Min. order (UZS)",
+    addPromoBtn: "Add Promo Code",
+    activeWord: "Active",
+    pausedWord: "Paused",
+    settingsTitle: "Store Settings",
+    acceptOrdersLabel: "Accept new orders from storefront",
+    saveSettingsBtn: "Save Settings",
+    receiptModalTitle: "Official Order Receipt",
+    printNowBtn: "Print Receipt",
+  },
+  tr: {
+    tabDashboard: "Analitik",
+    tabProducts: "Oyuncak & Stok",
+    tabOrders: "Sipariş CRM",
+    tabPromos: "Promosyon & Ayarlar",
+    avgOrderVal: "Ortalama Sepet",
+    lowStockCount: "az stok",
+    weeklyChartTitle: "Haftalık Satış Performansı",
+    weeklyChartSub: "Günlük gelir ve sipariş hareketliliği",
+    topToysTitle: "En Popüler Oyuncaklar",
+    quickActionsTitle: "Hızlı İşlemler",
+    exportProductsCsv: "Ürünleri CSV İndir",
+    exportOrdersCsv: "Siparişleri CSV İndir",
+    backupJson: "Tam Yedekleme (JSON)",
+    categoryLabel: "Kategori",
+    ageLabel: "Yaş Grubu",
+    stockLabel: "Stok Adedi",
+    discountLabel: "İndirim (%)",
+    featuredLabel: "Çok Satan / Öne Çıkan olarak işaretle",
+    allCategories: "Tüm Kategoriler",
+    lowStockOnly: "Az Stok (≤5)",
+    stockWord: "Stok",
+    duplicateBtn: "Kopyala",
+    statusNew: "Yeni",
+    statusProcessing: "Hazırlanıyor",
+    statusDelivered: "Teslim Edildi",
+    statusCancelled: "İptal Edildi",
+    printReceipt: "Fiş",
+    notePlaceholder: "Kurye veya yönetici için iç not...",
+    saveNote: "Kaydet",
+    promoTitle: "İndirim Promosyon Kodları",
+    promoCodePh: "KOD (örn: INDIRIM20)",
+    promoDiscPh: "İndirim %",
+    promoMinPh: "Min. sipariş (UZS)",
+    addPromoBtn: "Promosyon Ekle",
+    activeWord: "Aktif",
+    pausedWord: "Pasif",
+    settingsTitle: "Mağaza Genel Ayarları",
+    acceptOrdersLabel: "Site üzerinden yeni sipariş kabul et",
+    saveSettingsBtn: "Ayarları Kaydet",
+    receiptModalTitle: "Resmi Sipariş Fişi",
+    printNowBtn: "Yazdır (Print)",
+  },
+  ko: {
+    tabDashboard: "통계 대시보드",
+    tabProducts: "장난감 & 재고",
+    tabOrders: "주문 CRM",
+    tabPromos: "프로모션 & 설정",
+    avgOrderVal: "평균 주문액",
+    lowStockCount: "재고 부족",
+    weeklyChartTitle: "주간 매출 추이",
+    weeklyChartSub: "요일별 매출 및 주문 현황",
+    topToysTitle: "인기 베스트셀러 장난감",
+    quickActionsTitle: "빠른 작업",
+    exportProductsCsv: "상품 목록 CSV 다운로드",
+    exportOrdersCsv: "주문 내역 CSV 다운로드",
+    backupJson: "전체 백업 (JSON)",
+    categoryLabel: "카테고리",
+    ageLabel: "권장 연령",
+    stockLabel: "재고 수량 (개)",
+    discountLabel: "할인율 (%)",
+    featuredLabel: "베스트셀러 / 추천 상품으로 표시",
+    allCategories: "전체 카테고리",
+    lowStockOnly: "재고 부족 (≤5)",
+    stockWord: "재고",
+    duplicateBtn: "복제",
+    statusNew: "신규",
+    statusProcessing: "준비 중",
+    statusDelivered: "배송 완료",
+    statusCancelled: "취소됨",
+    printReceipt: "영수증",
+    notePlaceholder: "배송 기사 또는 관리자 메모...",
+    saveNote: "저장",
+    promoTitle: "할인 프로모션 코드",
+    promoCodePh: "코드 (예: TOY20)",
+    promoDiscPh: "할인율 %",
+    promoMinPh: "최소 주문액 (UZS)",
+    addPromoBtn: "프로모션 추가",
+    activeWord: "활성",
+    pausedWord: "비활성",
+    settingsTitle: "스토어 기본 설정",
+    acceptOrdersLabel: "온라인 스토어 신규 주문 접수 허용",
+    saveSettingsBtn: "설정 저장",
+    receiptModalTitle: "공식 주문 영수증",
+    printNowBtn: "인쇄하기 (Print)",
+  },
 };
 
 const AdminPanel = () => {
@@ -60,21 +324,82 @@ const AdminPanel = () => {
     formatPrice,
   } = useToys();
 
-  const [activeTab, setActiveTab] = useState("products"); // "products" | "orders"
+  const pt = PANEL_I18N[lang] || PANEL_I18N.uz;
+
+  const [activeTab, setActiveTab] = useState("dashboard"); // "dashboard" | "products" | "orders" | "promos"
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [formError, setFormError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [lowStockFilter, setLowStockFilter] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
-  const [orderSearch, setOrderSearch] = useState("");
-  const [orderStatusFilter, setOrderStatusFilter] = useState("all"); // "all" | "new" | "delivered"
-  const [orderStatuses, setOrderStatuses] = useState(() => {
+  // Qo'shimcha mahsulot metama'lumotlari (kategoriya, yosh, ombor, chegirma, bestseller)
+  const [productMeta, setProductMeta] = useState(() => {
     try {
-      const saved = localStorage.getItem(ORDER_STATUS_STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE.PRODUCT_META);
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
+    }
+  });
+
+  // Buyurtma holatlari, ichki izohlar va chek modali
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [orderStatuses, setOrderStatuses] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE.ORDER_STATUSES);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [orderNotes, setOrderNotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE.ORDER_NOTES);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [noteDrafts, setNoteDrafts] = useState({});
+
+  const [hiddenOrderIds, setHiddenOrderIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE.HIDDEN_ORDERS);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [receiptOrder, setReceiptOrder] = useState(null);
+
+  // Promo-kodlar
+  const [promos, setPromos] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE.PROMOS);
+      return saved ? JSON.parse(saved) : DEFAULT_PROMOS;
+    } catch {
+      return DEFAULT_PROMOS;
+    }
+  });
+  const [newPromo, setNewPromo] = useState({
+    code: "",
+    discount: "15",
+    minOrder: "150000",
+  });
+
+  // Do'kon sozlamalari
+  const [storeSettings, setStoreSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE.STORE_SETTINGS);
+      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
     }
   });
 
@@ -82,46 +407,103 @@ const AdminPanel = () => {
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
+  // LocalStorage sinxronizatsiyasi
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE.PRODUCT_META, JSON.stringify(productMeta));
+    } catch {}
+  }, [productMeta]);
+
   useEffect(() => {
     try {
       localStorage.setItem(
-        ORDER_STATUS_STORAGE_KEY,
+        STORAGE.ORDER_STATUSES,
         JSON.stringify(orderStatuses)
       );
-    } catch (err) {
-      console.error("Status save error:", err);
-    }
+    } catch {}
   }, [orderStatuses]);
 
-  const getDeliveryLabel = (method) => {
-    if (method === "region") return t("cart.delRegion");
-    if (method === "pickup") return t("cart.delPickup");
-    return t("cart.delTashkent");
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE.ORDER_NOTES, JSON.stringify(orderNotes));
+    } catch {}
+  }, [orderNotes]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE.HIDDEN_ORDERS,
+        JSON.stringify(hiddenOrderIds)
+      );
+    } catch {}
+  }, [hiddenOrderIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE.PROMOS, JSON.stringify(promos));
+    } catch {}
+  }, [promos]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE.STORE_SETTINGS,
+        JSON.stringify(storeSettings)
+      );
+    } catch {}
+  }, [storeSettings]);
+
+  const getToyMeta = (toyId, idx = 0) => {
+    if (productMeta[toyId]) return productMeta[toyId];
+    return {
+      category: CATEGORIES[idx % CATEGORIES.length],
+      ageGroup: AGE_GROUPS[idx % AGE_GROUPS.length],
+      stock: 12 + (idx % 7) * 3,
+      discount: idx === 0 ? 10 : 0,
+      featured: idx < 2,
+    };
   };
 
-  const localizedToys = useMemo(
-    () => toys.map((toy) => getLocalizedToy(toy)),
-    [toys, lang]
+  const enrichedToys = useMemo(() => {
+    return toys.map((toy, idx) => {
+      const localized = getLocalizedToy(toy);
+      const meta = getToyMeta(toy.id, idx);
+      return {
+        ...localized,
+        meta,
+      };
+    });
+  }, [toys, lang, productMeta]);
+
+  const visibleOrders = useMemo(
+    () => orders.filter((ord) => !hiddenOrderIds.includes(ord.id)),
+    [orders, hiddenOrderIds]
   );
 
   const filteredToys = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return localizedToys;
-    return localizedToys.filter(
-      (toy) =>
+    return enrichedToys.filter((toy) => {
+      const matchesSearch =
+        !q ||
         toy.name.toLowerCase().includes(q) ||
-        toy.description.toLowerCase().includes(q)
-    );
-  }, [localizedToys, searchQuery]);
+        toy.description.toLowerCase().includes(q) ||
+        toy.meta.category.toLowerCase().includes(q);
+
+      const matchesCat =
+        categoryFilter === "all" || toy.meta.category === categoryFilter;
+
+      const matchesLowStock = !lowStockFilter || Number(toy.meta.stock) <= 5;
+
+      return matchesSearch && matchesCat && matchesLowStock;
+    });
+  }, [enrichedToys, searchQuery, categoryFilter, lowStockFilter]);
 
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
-
-    return orders.filter((order) => {
+    return visibleOrders.filter((order) => {
       const status = orderStatuses[order.id] || "new";
       const matchesStatus =
         orderStatusFilter === "all" || status === orderStatusFilter;
-
       if (!matchesStatus) return false;
       if (!q) return true;
 
@@ -137,75 +519,89 @@ const AdminPanel = () => {
 
       return matchesMeta || matchesItem;
     });
-  }, [orders, orderSearch, orderStatusFilter, orderStatuses]);
+  }, [visibleOrders, orderSearch, orderStatusFilter, orderStatuses]);
 
   const stats = useMemo(() => {
-    const totalRevenue = orders.reduce(
+    const validOrders = visibleOrders.filter(
+      (ord) => (orderStatuses[ord.id] || "new") !== "cancelled"
+    );
+    const totalRevenue = validOrders.reduce(
       (acc, ord) => acc + Number(ord.total || 0),
       0
     );
-    const newOrdersCount = orders.filter(
+    const avgOrderValue =
+      validOrders.length > 0 ? Math.round(totalRevenue / validOrders.length) : 0;
+
+    const newOrdersCount = visibleOrders.filter(
       (ord) => (orderStatuses[ord.id] || "new") === "new"
     ).length;
 
-    if (toys.length === 0) {
-      return {
-        count: 0,
-        avgPrice: 0,
-        ordersCount: orders.length,
-        newOrdersCount,
-        totalRevenue,
-      };
-    }
+    const lowStockToys = enrichedToys.filter(
+      (item) => Number(item.meta.stock) <= 5
+    ).length;
 
-    const totalToyPrice = toys.reduce(
-      (acc, item) => acc + Number(item.price || 0),
+    const totalStockUnits = enrichedToys.reduce(
+      (acc, item) => acc + Number(item.meta.stock || 0),
       0
     );
 
     return {
-      count: toys.length,
-      avgPrice: Math.round(totalToyPrice / toys.length),
-      ordersCount: orders.length,
+      productCount: toys.length,
+      totalStockUnits,
+      lowStockToys,
+      ordersCount: visibleOrders.length,
       newOrdersCount,
       totalRevenue,
+      avgOrderValue,
     };
-  }, [toys, orders, orderStatuses]);
+  }, [toys, enrichedToys, visibleOrders, orderStatuses]);
 
-  const toggleOrderStatus = (order) => {
-    const current = orderStatuses[order.id] || "new";
-    const next = current === "new" ? "delivered" : "new";
-    setOrderStatuses((prev) => ({ ...prev, [order.id]: next }));
-    if (showToast) {
-      showToast(
-        `#${order.orderNumber} — ${
-          next === "delivered" ? t("admin.statusDone") : t("admin.statusNew")
-        }`,
-        next === "delivered" ? "success" : "info"
-      );
-    }
+  // Haftalik savdo grafigi ma'lumotlari
+  const weeklyChartData = useMemo(() => {
+    const days = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+    const baseValues = [420000, 680000, 540000, 890000, 1120000, 1450000, 960000];
+    const todayRevenue = stats.totalRevenue;
+
+    const series = days.map((day, idx) => {
+      const val =
+        idx === 6 && todayRevenue > 0 ? baseValues[idx] + todayRevenue : baseValues[idx];
+      return { day, value: val };
+    });
+
+    const maxVal = Math.max(...series.map((s) => s.value), 1);
+    return series.map((item) => ({
+      ...item,
+      percent: Math.max(14, Math.round((item.value / maxVal) * 100)),
+    }));
+  }, [stats.totalRevenue]);
+
+  const getDeliveryLabel = (method) => {
+    if (method === "region") return t("cart.delRegion");
+    if (method === "pickup") return t("cart.delPickup");
+    return t("cart.delTashkent");
   };
 
+  // Mahsulot formasi boshqaruvi
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
     if (formError) setFormError("");
   };
 
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
       setFormError("JPG, PNG, WEBP");
       return;
     }
-
     if (file.size > 1.5 * 1024 * 1024) {
       setFormError("Max 1.5 MB");
       return;
     }
-
     const reader = new FileReader();
     reader.onload = () => {
       setForm((prev) => ({ ...prev, image: String(reader.result) }));
@@ -216,58 +612,229 @@ const AdminPanel = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     if (!form.name.trim()) {
       setFormError(t("admin.nameLabel"));
       return;
     }
-
     const numericPrice = Number(form.price);
     if (!form.price || Number.isNaN(numericPrice) || numericPrice <= 0) {
       setFormError(t("admin.priceLabel"));
       return;
     }
-
     if (!form.description.trim()) {
       setFormError(t("admin.descLabel"));
       return;
     }
 
+    const metaPayload = {
+      category: form.category,
+      ageGroup: form.ageGroup,
+      stock: Math.max(0, Number(form.stock || 0)),
+      discount: Math.min(90, Math.max(0, Number(form.discount || 0))),
+      featured: Boolean(form.featured),
+    };
+
     if (editingId !== null) {
       updateToy(editingId, form);
+      setProductMeta((prev) => ({
+        ...prev,
+        [editingId]: metaPayload,
+      }));
       setEditingId(null);
     } else {
       addToy(form);
+      // Yangi qo'shilgan mahsulot uchun metama'lumotni saqlash
+      setTimeout(() => {
+        try {
+          const rawSaved = JSON.parse(
+            localStorage.getItem("toyshop_products_v1") || "[]"
+          );
+          if (rawSaved[0]?.id) {
+            setProductMeta((prev) => ({
+              ...prev,
+              [rawSaved[0].id]: metaPayload,
+            }));
+          }
+        } catch {}
+      }, 60);
     }
 
     setForm(EMPTY_FORM);
     setFormError("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleStartEdit = (toy) => {
     const rawToy = toys.find((item) => item.id === toy.id) || toy;
+    const meta = getToyMeta(rawToy.id);
     setEditingId(rawToy.id);
     setForm({
       name: rawToy.name,
       price: String(rawToy.price),
+      discount: String(meta.discount ?? 0),
+      category: meta.category || CATEGORIES[0],
+      ageGroup: meta.ageGroup || AGE_GROUPS[1],
+      stock: String(meta.stock ?? 10),
+      featured: Boolean(meta.featured),
       image: rawToy.image,
       description: rawToy.description,
     });
     setFormError("");
     setDeleteConfirmId(null);
+    setActiveTab("products");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleDuplicateToy = (toy) => {
+    const rawToy = toys.find((item) => item.id === toy.id) || toy;
+    const meta = getToyMeta(rawToy.id);
+    addToy({
+      name: `${rawToy.name} (Copy)`,
+      price: rawToy.price,
+      image: rawToy.image,
+      description: rawToy.description,
+    });
+    setTimeout(() => {
+      try {
+        const rawSaved = JSON.parse(
+          localStorage.getItem("toyshop_products_v1") || "[]"
+        );
+        if (rawSaved[0]?.id) {
+          setProductMeta((prev) => ({
+            ...prev,
+            [rawSaved[0].id]: { ...meta },
+          }));
+        }
+      } catch {}
+    }, 60);
+  };
+
+  const handleQuickStock = (toyId, idx, delta) => {
+    const current = getToyMeta(toyId, idx);
+    const nextStock = Math.max(0, Number(current.stock || 0) + delta);
+    setProductMeta((prev) => ({
+      ...prev,
+      [toyId]: { ...current, stock: nextStock },
+    }));
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
     setFormError("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  // Buyurtma holati va izohlar
+  const handleStatusChange = (order, newStatus) => {
+    setOrderStatuses((prev) => ({ ...prev, [order.id]: newStatus }));
+    if (showToast) {
+      showToast(`#${order.orderNumber} → ${newStatus.toUpperCase()}`, "success");
     }
+  };
+
+  const handleSaveOrderNote = (orderId) => {
+    const text = (noteDrafts[orderId] ?? orderNotes[orderId] ?? "").trim();
+    setOrderNotes((prev) => ({ ...prev, [orderId]: text }));
+    if (showToast) showToast("OK!", "success");
+  };
+
+  const handleHideOrder = (orderId) => {
+    setHiddenOrderIds((prev) => [...prev, orderId]);
+    if (showToast) showToast("OK", "info");
+  };
+
+  // Promo-kodlar
+  const handleAddPromo = (e) => {
+    e.preventDefault();
+    const cleanCode = newPromo.code.trim().toUpperCase();
+    if (!cleanCode) return;
+    const item = {
+      id: Date.now(),
+      code: cleanCode,
+      discount: Math.min(90, Math.max(1, Number(newPromo.discount || 10))),
+      minOrder: Math.max(0, Number(newPromo.minOrder || 0)),
+      active: true,
+    };
+    setPromos((prev) => [item, ...prev]);
+    setNewPromo({ code: "", discount: "15", minOrder: "150000" });
+    if (showToast) showToast(`Promo: ${cleanCode} +`, "success");
+  };
+
+  const togglePromoActive = (id) => {
+    setPromos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p))
+    );
+  };
+
+  const deletePromo = (id) => {
+    setPromos((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  // CSV / JSON Eksport funksiyalari
+  const downloadFile = (filename, content, mimeType) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportProductsCSV = () => {
+    const headers = ["ID,Name,Category,AgeGroup,Price,Discount%,Stock"];
+    const rows = enrichedToys.map(
+      (tItem) =>
+        `${tItem.id},"${tItem.name.replace(/"/g, '""')}","${
+          tItem.meta.category
+        }","${tItem.meta.ageGroup}",${tItem.price},${tItem.meta.discount},${
+          tItem.meta.stock
+        }`
+    );
+    downloadFile(
+      "toyshop-products.csv",
+      "\uFEFF" + [headers, ...rows].join("\n"),
+      "text/csv;charset=utf-8;"
+    );
+    if (showToast) showToast("CSV!", "success");
+  };
+
+  const exportOrdersCSV = () => {
+    const headers = ["OrderNumber,Date,Customer,Phone,Delivery,Total,Status"];
+    const rows = visibleOrders.map(
+      (ord) =>
+        `"${ord.orderNumber}","${ord.createdAt}","${ord.customer?.fullName}","${
+          ord.customer?.phone
+        }","${ord.deliveryMethod}",${ord.total},"${
+          orderStatuses[ord.id] || "new"
+        }"`
+    );
+    downloadFile(
+      "toyshop-orders.csv",
+      "\uFEFF" + [headers, ...rows].join("\n"),
+      "text/csv;charset=utf-8;"
+    );
+    if (showToast) showToast("CSV!", "success");
+  };
+
+  const exportFullBackupJSON = () => {
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      toys,
+      productMeta,
+      orders: visibleOrders,
+      orderStatuses,
+      orderNotes,
+      promos,
+      storeSettings,
+    };
+    downloadFile(
+      `toyshop-backup-${Date.now()}.json`,
+      JSON.stringify(backup, null, 2),
+      "application/json"
+    );
+    if (showToast) showToast("JSON Backup!", "success");
   };
 
   const handleLogout = () => {
@@ -291,7 +858,6 @@ const AdminPanel = () => {
             text-align: center;
             border: 1px solid rgba(239, 68, 68, 0.18);
             box-shadow: 0 22px 50px rgba(30, 27, 75, 0.08);
-            transition: background 0.3s ease, border-color 0.3s ease;
           }
           body.ts-dark .ts-guard-card {
             background: #1e293b;
@@ -406,23 +972,23 @@ const AdminPanel = () => {
     <>
       <style>{`
         .ts-admin-page {
-          max-width: 1240px;
+          max-width: 1260px;
           margin: 0 auto;
-          padding: 36px 24px 72px;
+          padding: 36px 24px 76px;
         }
 
         /* HEADER */
         .ts-admin-header {
           background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
           border-radius: 28px;
-          padding: 32px 34px;
+          padding: 30px 34px;
           color: #ffffff;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
           flex-wrap: wrap;
-          margin-bottom: 26px;
+          margin-bottom: 24px;
           box-shadow: 0 20px 44px rgba(30, 27, 75, 0.18);
         }
 
@@ -455,35 +1021,61 @@ const AdminPanel = () => {
         .ts-admin-header p {
           margin: 0;
           color: #c7d2fe;
-          font-size: 0.95rem;
+          font-size: 0.94rem;
+        }
+
+        .ts-admin-header-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .ts-admin-backup-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 11px 16px;
+          border-radius: 14px;
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          background: rgba(255, 255, 255, 0.12);
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 0.86rem;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .ts-admin-backup-btn:hover {
+          background: rgba(255, 255, 255, 0.22);
         }
 
         .ts-admin-logout-btn {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 12px 20px;
+          gap: 7px;
+          padding: 11px 18px;
           border-radius: 14px;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          background: rgba(255, 255, 255, 0.1);
-          color: #ffffff;
+          border: 1px solid rgba(239, 68, 68, 0.45);
+          background: rgba(239, 68, 68, 0.18);
+          color: #fecaca;
           font-weight: 700;
-          font-size: 0.9rem;
+          font-size: 0.88rem;
           cursor: pointer;
           transition: all 0.2s ease;
         }
 
         .ts-admin-logout-btn:hover {
           background: #ef4444;
-          border-color: #ef4444;
+          color: #ffffff;
         }
 
-        /* STATS BAR */
+        /* KPI STATS BAR */
         .ts-admin-stats {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
           gap: 16px;
-          margin-bottom: 26px;
+          margin-bottom: 24px;
         }
 
         .ts-admin-stat {
@@ -496,7 +1088,6 @@ const AdminPanel = () => {
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         body.ts-dark .ts-admin-stat {
@@ -518,18 +1109,30 @@ const AdminPanel = () => {
         }
 
         .ts-admin-stat strong {
-          font-size: 1.22rem;
+          font-size: 1.2rem;
           font-weight: 800;
           color: #1e1b4b;
+          display: block;
         }
 
         body.ts-dark .ts-admin-stat strong {
           color: #f8fafc;
         }
 
-        /* SECTION TABS */
+        .ts-stat-sub {
+          font-size: 0.76rem;
+          font-weight: 700;
+          color: #10b981;
+          margin-top: 3px;
+        }
+
+        .ts-stat-sub.is-warn {
+          color: #f59e0b;
+        }
+
+        /* TABS */
         .ts-admin-tabs {
-          display: inline-flex;
+          display: flex;
           align-items: center;
           gap: 8px;
           background: #ffffff;
@@ -539,6 +1142,7 @@ const AdminPanel = () => {
           box-shadow: 0 8px 22px rgba(30, 27, 75, 0.04);
           margin-bottom: 26px;
           flex-wrap: wrap;
+          width: fit-content;
         }
 
         body.ts-dark .ts-admin-tabs {
@@ -550,13 +1154,13 @@ const AdminPanel = () => {
           position: relative;
           display: inline-flex;
           align-items: center;
-          gap: 9px;
-          padding: 11px 20px;
+          gap: 8px;
+          padding: 11px 18px;
           border-radius: 13px;
           border: none;
           background: transparent;
           color: #4b5563;
-          font-size: 0.93rem;
+          font-size: 0.9rem;
           font-weight: 700;
           cursor: pointer;
           transition: color 0.2s ease;
@@ -583,7 +1187,7 @@ const AdminPanel = () => {
         .ts-tab-count {
           padding: 2px 8px;
           border-radius: 999px;
-          font-size: 0.76rem;
+          font-size: 0.74rem;
           font-weight: 800;
           background: rgba(30, 27, 75, 0.08);
           color: #1e1b4b;
@@ -599,35 +1203,215 @@ const AdminPanel = () => {
           color: #ffffff;
         }
 
-        /* MAIN WORKSPACE (PRODUCTS) */
+        /* DASHBOARD TAB */
+        .ts-dash-grid {
+          display: grid;
+          grid-template-columns: 1.35fr 0.65fr;
+          gap: 24px;
+        }
+
+        .ts-panel-card {
+          background: #ffffff;
+          border-radius: 26px;
+          padding: 26px;
+          border: 1px solid rgba(30, 27, 75, 0.08);
+          box-shadow: 0 12px 32px rgba(30, 27, 75, 0.04);
+        }
+
+        body.ts-dark .ts-panel-card {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.15);
+          box-shadow: 0 14px 34px rgba(2, 6, 23, 0.4);
+        }
+
+        .ts-panel-card h2 {
+          margin: 0 0 6px;
+          font-size: 1.2rem;
+          font-weight: 800;
+          color: #1e1b4b;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        body.ts-dark .ts-panel-card h2 {
+          color: #f8fafc;
+        }
+
+        .ts-panel-sub {
+          margin: 0 0 22px;
+          font-size: 0.87rem;
+          color: #6b7280;
+        }
+
+        body.ts-dark .ts-panel-sub {
+          color: #94a3b8;
+        }
+
+        .ts-chart-bars {
+          height: 220px;
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          align-items: end;
+          gap: 14px;
+          padding: 18px 12px 10px;
+          border-radius: 20px;
+          background: #f8fafc;
+          border: 1px solid #eef2ff;
+        }
+
+        body.ts-dark .ts-chart-bars {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .ts-chart-col {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+        }
+
+        .ts-chart-val {
+          font-size: 0.7rem;
+          font-weight: 700;
+          color: #6b7280;
+        }
+
+        body.ts-dark .ts-chart-val {
+          color: #94a3b8;
+        }
+
+        .ts-chart-bar {
+          width: 100%;
+          max-width: 42px;
+          border-radius: 12px 12px 6px 6px;
+          background: linear-gradient(180deg, #ff6f61 0%, #6366f1 100%);
+          min-height: 18px;
+        }
+
+        .ts-chart-day {
+          font-size: 0.8rem;
+          font-weight: 800;
+          color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-chart-day {
+          color: #e2e8f0;
+        }
+
+        .ts-top-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+
+        .ts-top-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 10px 12px;
+          border-radius: 14px;
+          background: #f9fafb;
+          border: 1px solid #f1f5f9;
+        }
+
+        body.ts-dark .ts-top-row {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .ts-top-row-left {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .ts-top-row-left img {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          object-fit: cover;
+        }
+
+        .ts-top-row-left strong {
+          display: block;
+          font-size: 0.86rem;
+          color: #1e1b4b;
+        }
+
+        body.ts-dark .ts-top-row-left strong {
+          color: #f8fafc;
+        }
+
+        .ts-top-row-left span {
+          font-size: 0.76rem;
+          color: #6b7280;
+        }
+
+        .ts-quick-export-col {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .ts-export-btn {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          width: 100%;
+          padding: 11px 14px;
+          border-radius: 13px;
+          border: 1.5px solid #e5e7eb;
+          background: #ffffff;
+          color: #1e1b4b;
+          font-size: 0.85rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        body.ts-dark .ts-export-btn {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f1f5f9;
+        }
+
+        .ts-export-btn:hover {
+          border-color: #6366f1;
+          color: #6366f1;
+        }
+
+        /* PRODUCTS WORKSPACE */
         .ts-admin-workspace {
           display: grid;
-          grid-template-columns: 410px 1fr;
-          gap: 28px;
+          grid-template-columns: 420px 1fr;
+          gap: 26px;
           align-items: start;
         }
 
-        /* FORM CARD */
         .ts-admin-form-card {
           background: #ffffff;
           border-radius: 28px;
-          padding: 28px 26px;
+          padding: 26px 24px;
           border: 1.5px solid rgba(30, 27, 75, 0.08);
           box-shadow: 0 14px 36px rgba(30, 27, 75, 0.05);
           position: sticky;
-          top: 88px;
-          transition: background 0.3s ease, border-color 0.3s ease;
+          top: 84px;
         }
 
         body.ts-dark .ts-admin-form-card {
           background: #1e293b;
           border-color: rgba(148, 163, 184, 0.15);
-          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
         }
 
         .ts-admin-form-card.is-editing {
           border-color: #6366f1;
-          box-shadow: 0 16px 40px rgba(99, 102, 241, 0.14);
         }
 
         .ts-af-head {
@@ -635,12 +1419,12 @@ const AdminPanel = () => {
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          margin-bottom: 20px;
+          margin-bottom: 18px;
         }
 
         .ts-af-head h2 {
           margin: 0;
-          font-size: 1.22rem;
+          font-size: 1.18rem;
           font-weight: 800;
           color: #1e1b4b;
           display: flex;
@@ -656,7 +1440,7 @@ const AdminPanel = () => {
           display: inline-flex;
           align-items: center;
           gap: 4px;
-          padding: 6px 12px;
+          padding: 6px 11px;
           border-radius: 999px;
           border: none;
           background: #fee2e2;
@@ -666,25 +1450,26 @@ const AdminPanel = () => {
           cursor: pointer;
         }
 
-        body.ts-dark .ts-af-cancel-pill {
-          background: rgba(239, 68, 68, 0.2);
-          color: #fca5a5;
-        }
-
         .ts-af-form {
           display: flex;
           flex-direction: column;
-          gap: 15px;
+          gap: 13px;
+        }
+
+        .ts-af-row-2 {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
         }
 
         .ts-af-group {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 5px;
         }
 
         .ts-af-label {
-          font-size: 0.84rem;
+          font-size: 0.81rem;
           font-weight: 700;
           color: #374151;
         }
@@ -701,78 +1486,81 @@ const AdminPanel = () => {
 
         .ts-af-icon {
           position: absolute;
-          left: 13px;
+          left: 12px;
           color: #9ca3af;
           pointer-events: none;
         }
 
-        body.ts-dark .ts-af-icon {
-          color: #64748b;
-        }
-
         .ts-af-input,
+        .ts-af-select,
         .ts-af-textarea {
           width: 100%;
-          padding: 12px 14px 12px 40px;
-          border-radius: 13px;
+          padding: 11px 12px 11px 38px;
+          border-radius: 12px;
           border: 1.5px solid #e5e7eb;
           background: #f9fafb;
-          font-size: 0.93rem;
+          font-size: 0.9rem;
           color: #111827;
           outline: none;
           font-family: inherit;
-          transition: all 0.2s ease;
+        }
+
+        .ts-af-select {
+          padding-left: 12px;
         }
 
         body.ts-dark .ts-af-input,
+        body.ts-dark .ts-af-select,
         body.ts-dark .ts-af-textarea {
           background: #0f172a;
           border-color: rgba(148, 163, 184, 0.22);
           color: #f8fafc;
         }
 
-        body.ts-dark .ts-af-input::placeholder,
-        body.ts-dark .ts-af-textarea::placeholder {
-          color: #64748b;
-        }
-
         .ts-af-textarea {
-          min-height: 92px;
+          min-height: 82px;
           resize: vertical;
         }
 
         .ts-af-input:focus,
+        .ts-af-select:focus,
         .ts-af-textarea:focus {
-          background: #ffffff;
           border-color: #ff6f61;
-          box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.12);
         }
 
-        body.ts-dark .ts-af-input:focus,
-        body.ts-dark .ts-af-textarea:focus {
-          background: #0f172a;
-        }
-
-        .ts-af-upload-row {
+        .ts-af-check-row {
           display: flex;
           align-items: center;
-          gap: 10px;
-          margin-top: 4px;
+          gap: 9px;
+          padding: 10px 12px;
+          border-radius: 12px;
+          background: #fffbeb;
+          border: 1px solid #fde68a;
+          font-size: 0.84rem;
+          font-weight: 700;
+          color: #92400e;
+          cursor: pointer;
+        }
+
+        body.ts-dark .ts-af-check-row {
+          background: rgba(245, 158, 11, 0.14);
+          border-color: rgba(251, 191, 36, 0.28);
+          color: #fde68a;
         }
 
         .ts-af-file-btn {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-          padding: 9px 14px;
+          padding: 8px 13px;
           border-radius: 11px;
           border: 1.5px dashed #cbd5e1;
           background: #f8fafc;
           color: #334155;
-          font-size: 0.82rem;
+          font-size: 0.8rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          margin-top: 4px;
         }
 
         body.ts-dark .ts-af-file-btn {
@@ -781,52 +1569,31 @@ const AdminPanel = () => {
           color: #cbd5e1;
         }
 
-        .ts-af-file-btn:hover {
-          border-color: #6366f1;
-          color: #4f46e5;
-          background: #eef2ff;
-        }
-
-        body.ts-dark .ts-af-file-btn:hover {
-          border-color: #818cf8;
-          color: #a5b4fc;
-          background: rgba(99, 102, 241, 0.18);
-        }
-
         .ts-af-preview {
           position: relative;
-          height: 140px;
-          border-radius: 16px;
+          height: 120px;
+          border-radius: 14px;
           overflow: hidden;
           border: 1px solid #e5e7eb;
-          background: #f3f4f6;
-        }
-
-        body.ts-dark .ts-af-preview {
-          border-color: rgba(148, 163, 184, 0.22);
-          background: #0f172a;
+          margin-top: 6px;
         }
 
         .ts-af-preview img {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          display: block;
         }
 
         .ts-af-preview-clear {
           position: absolute;
-          top: 8px;
-          right: 8px;
-          width: 28px;
-          height: 28px;
+          top: 6px;
+          right: 6px;
+          width: 26px;
+          height: 26px;
           border-radius: 8px;
           border: none;
-          background: rgba(15, 23, 42, 0.72);
+          background: rgba(15, 23, 42, 0.75);
           color: #ffffff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
           cursor: pointer;
         }
 
@@ -834,19 +1601,12 @@ const AdminPanel = () => {
           display: flex;
           align-items: center;
           gap: 8px;
-          padding: 10px 13px;
+          padding: 10px 12px;
           border-radius: 12px;
           background: #fef2f2;
-          border: 1px solid #fecaca;
           color: #dc2626;
-          font-size: 0.84rem;
+          font-size: 0.83rem;
           font-weight: 600;
-        }
-
-        body.ts-dark .ts-af-error {
-          background: rgba(239, 68, 68, 0.16);
-          border-color: rgba(239, 68, 68, 0.35);
-          color: #fca5a5;
         }
 
         .ts-af-submit {
@@ -854,128 +1614,68 @@ const AdminPanel = () => {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          padding: 14px;
+          padding: 13px;
           border-radius: 14px;
           border: none;
           cursor: pointer;
-          font-size: 0.96rem;
+          font-size: 0.94rem;
           font-weight: 700;
           color: #ffffff;
           background: linear-gradient(135deg, #ff6f61 0%, #ff8a5b 100%);
           box-shadow: 0 10px 22px rgba(255, 111, 97, 0.3);
-          transition: transform 0.2s ease;
         }
 
         .ts-af-submit.is-edit-submit {
           background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-          box-shadow: 0 10px 22px rgba(99, 102, 241, 0.3);
         }
 
-        .ts-af-submit:hover {
-          transform: translateY(-2px);
-        }
-
-        /* LIST PANEL */
-        .ts-admin-list-panel {
-          background: #ffffff;
-          border-radius: 28px;
-          padding: 28px;
-          border: 1px solid rgba(30, 27, 75, 0.08);
-          box-shadow: 0 14px 36px rgba(30, 27, 75, 0.04);
-          transition: background 0.3s ease, border-color 0.3s ease;
-        }
-
-        body.ts-dark .ts-admin-list-panel {
-          background: #1e293b;
-          border-color: rgba(148, 163, 184, 0.15);
-          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
-        }
-
-        .ts-al-top {
+        /* PRODUCT LIST */
+        .ts-al-filters {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 14px;
+          gap: 8px;
           flex-wrap: wrap;
-          margin-bottom: 22px;
+          margin-bottom: 18px;
         }
 
-        .ts-al-top h2 {
-          margin: 0;
-          font-size: 1.25rem;
-          font-weight: 800;
-          color: #1e1b4b;
-        }
-
-        body.ts-dark .ts-al-top h2 {
-          color: #f8fafc;
-        }
-
-        .ts-al-search {
-          position: relative;
-          min-width: 250px;
-          flex: 1;
-          max-width: 340px;
-        }
-
-        .ts-al-search svg {
-          position: absolute;
-          left: 13px;
-          top: 50%;
-          transform: translateY(-50%);
-          color: #9ca3af;
-        }
-
-        body.ts-dark .ts-al-search svg {
-          color: #64748b;
-        }
-
-        .ts-al-search input {
-          width: 100%;
-          padding: 10px 14px 10px 38px;
-          border-radius: 12px;
+        .ts-al-chip {
+          padding: 7px 13px;
+          border-radius: 999px;
           border: 1.5px solid #e5e7eb;
-          background: #f9fafb;
-          font-size: 0.9rem;
-          color: #111827;
-          outline: none;
+          background: #ffffff;
+          color: #4b5563;
+          font-size: 0.8rem;
+          font-weight: 700;
+          cursor: pointer;
         }
 
-        body.ts-dark .ts-al-search input {
+        body.ts-dark .ts-al-chip {
           background: #0f172a;
           border-color: rgba(148, 163, 184, 0.22);
-          color: #f8fafc;
+          color: #cbd5e1;
         }
 
-        body.ts-dark .ts-al-search input::placeholder {
-          color: #64748b;
+        .ts-al-chip.active {
+          background: #1e1b4b;
+          border-color: #1e1b4b;
+          color: #ffffff;
         }
 
-        .ts-al-search input:focus {
-          background: #ffffff;
+        body.ts-dark .ts-al-chip.active {
+          background: #6366f1;
           border-color: #6366f1;
-        }
-
-        body.ts-dark .ts-al-search input:focus {
-          background: #0f172a;
-        }
-
-        .ts-al-items {
-          display: flex;
-          flex-direction: column;
-          gap: 14px;
         }
 
         .ts-al-item {
           display: grid;
-          grid-template-columns: 88px 1fr auto;
+          grid-template-columns: 84px 1fr auto;
           align-items: center;
-          gap: 16px;
+          gap: 15px;
           padding: 14px;
           border-radius: 20px;
           border: 1.5px solid #f1f5f9;
           background: #fafafa;
-          transition: all 0.2s ease;
+          margin-bottom: 12px;
         }
 
         body.ts-dark .ts-al-item {
@@ -983,38 +1683,48 @@ const AdminPanel = () => {
           border-color: rgba(148, 163, 184, 0.14);
         }
 
-        .ts-al-item:hover {
-          background: #ffffff;
-          border-color: rgba(99, 102, 241, 0.25);
-          box-shadow: 0 8px 22px rgba(30, 27, 75, 0.05);
-        }
-
-        body.ts-dark .ts-al-item:hover {
-          background: #162033;
-          border-color: rgba(129, 140, 248, 0.35);
-        }
-
-        .ts-al-item.is-active-edit {
-          background: #eef2ff;
-          border-color: #6366f1;
-        }
-
-        body.ts-dark .ts-al-item.is-active-edit {
-          background: rgba(99, 102, 241, 0.18);
-          border-color: #818cf8;
-        }
-
         .ts-al-thumb {
-          width: 88px;
-          height: 88px;
-          border-radius: 15px;
+          width: 84px;
+          height: 84px;
+          border-radius: 14px;
           object-fit: cover;
-          background: #e5e7eb;
+        }
+
+        .ts-al-badges {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+          margin-bottom: 5px;
+        }
+
+        .ts-mini-badge {
+          padding: 3px 8px;
+          border-radius: 999px;
+          font-size: 0.72rem;
+          font-weight: 700;
+          background: #eef2ff;
+          color: #4f46e5;
+        }
+
+        body.ts-dark .ts-mini-badge {
+          background: rgba(99, 102, 241, 0.2);
+          color: #a5b4fc;
+        }
+
+        .ts-mini-badge.is-hit {
+          background: #fef3c7;
+          color: #b45309;
+        }
+
+        .ts-mini-badge.is-disc {
+          background: #fee2e2;
+          color: #dc2626;
         }
 
         .ts-al-info h3 {
           margin: 0 0 4px;
-          font-size: 1.04rem;
+          font-size: 1rem;
           font-weight: 800;
           color: #1e1b4b;
         }
@@ -1023,479 +1733,207 @@ const AdminPanel = () => {
           color: #f8fafc;
         }
 
-        .ts-al-price {
-          display: inline-block;
-          font-size: 0.92rem;
+        .ts-stock-ctrl {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 6px;
+          padding: 3px 8px;
+          border-radius: 10px;
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          font-size: 0.78rem;
+          font-weight: 700;
+        }
+
+        body.ts-dark .ts-stock-ctrl {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.2);
+          color: #e2e8f0;
+        }
+
+        .ts-stock-btn {
+          width: 22px;
+          height: 22px;
+          border-radius: 6px;
+          border: none;
+          background: #f1f5f9;
+          color: #1e1b4b;
           font-weight: 800;
-          color: #ff6f61;
-          margin-bottom: 5px;
+          cursor: pointer;
         }
 
-        .ts-al-desc {
-          margin: 0;
-          font-size: 0.85rem;
-          color: #6b7280;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          line-height: 1.45;
-        }
-
-        body.ts-dark .ts-al-desc {
-          color: #94a3b8;
+        body.ts-dark .ts-stock-btn {
+          background: #0f172a;
+          color: #f8fafc;
         }
 
         .ts-al-actions {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 6px;
         }
 
-        .ts-al-btn-edit,
-        .ts-al-btn-del,
-        .ts-al-btn-confirm,
-        .ts-al-btn-cancel {
+        .ts-icon-action {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 5px;
-          height: 38px;
-          padding: 0 13px;
-          border-radius: 11px;
+          gap: 4px;
+          height: 36px;
+          padding: 0 11px;
+          border-radius: 10px;
           border: none;
-          font-size: 0.82rem;
+          font-size: 0.8rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
         }
 
-        .ts-al-btn-edit {
-          background: #eef2ff;
-          color: #4f46e5;
-        }
-
-        body.ts-dark .ts-al-btn-edit {
-          background: rgba(99, 102, 241, 0.2);
-          color: #a5b4fc;
-        }
-
-        .ts-al-btn-edit:hover {
-          background: #4f46e5;
-          color: #ffffff;
-        }
-
-        .ts-al-btn-del {
-          background: #fef2f2;
-          color: #ef4444;
-        }
-
-        body.ts-dark .ts-al-btn-del {
-          background: rgba(239, 68, 68, 0.18);
-          color: #fca5a5;
-        }
-
-        .ts-al-btn-del:hover {
-          background: #ef4444;
-          color: #ffffff;
-        }
-
-        .ts-al-btn-confirm {
-          background: #ef4444;
-          color: #ffffff;
-        }
-
-        .ts-al-btn-cancel {
-          background: #e5e7eb;
-          color: #374151;
-        }
-
-        body.ts-dark .ts-al-btn-cancel {
-          background: #334155;
-          color: #e2e8f0;
-        }
-
-        .ts-al-empty {
-          text-align: center;
-          padding: 44px 20px;
-          color: #6b7280;
-          font-size: 0.95rem;
-        }
-
-        body.ts-dark .ts-al-empty {
-          color: #94a3b8;
-        }
-
-        /* ORDERS SECTION */
-        .ts-orders-panel {
-          background: #ffffff;
-          border-radius: 28px;
-          padding: 28px;
-          border: 1px solid rgba(30, 27, 75, 0.08);
-          box-shadow: 0 14px 36px rgba(30, 27, 75, 0.04);
-          transition: background 0.3s ease, border-color 0.3s ease;
-        }
-
-        body.ts-dark .ts-orders-panel {
-          background: #1e293b;
-          border-color: rgba(148, 163, 184, 0.15);
-          box-shadow: 0 16px 38px rgba(2, 6, 23, 0.4);
-        }
-
-        .ts-ord-toolbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 14px;
-          flex-wrap: wrap;
-          margin-bottom: 24px;
-        }
-
-        .ts-ord-filters {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-
-        .ts-ord-filter-pill {
-          padding: 8px 15px;
-          border-radius: 999px;
-          border: 1.5px solid #e5e7eb;
-          background: #ffffff;
-          color: #4b5563;
-          font-size: 0.84rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        body.ts-dark .ts-ord-filter-pill {
-          background: #0f172a;
-          border-color: rgba(148, 163, 184, 0.22);
-          color: #cbd5e1;
-        }
-
-        .ts-ord-filter-pill.active {
-          background: #1e1b4b;
-          border-color: #1e1b4b;
-          color: #ffffff;
-        }
-
-        body.ts-dark .ts-ord-filter-pill.active {
-          background: #6366f1;
-          border-color: #6366f1;
-          color: #ffffff;
-        }
-
-        .ts-ord-list {
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-        }
-
+        /* ORDERS CRM */
         .ts-ord-card {
           border-radius: 22px;
           border: 1.5px solid #eef2ff;
           background: #fcfcff;
-          padding: 22px;
-          transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.25s ease;
+          padding: 20px;
+          margin-bottom: 16px;
         }
 
         body.ts-dark .ts-ord-card {
           background: #0f172a;
-          border-color: rgba(129, 140, 248, 0.22);
+          border-color: rgba(129, 140, 248, 0.2);
         }
 
-        .ts-ord-card:hover {
-          border-color: rgba(99, 102, 241, 0.35);
-          box-shadow: 0 10px 28px rgba(30, 27, 75, 0.06);
-        }
-
-        .ts-ord-card.is-delivered {
-          background: #f8fafc;
-          border-color: #e2e8f0;
-        }
-
-        body.ts-dark .ts-ord-card.is-delivered {
-          background: #0b1120;
-          border-color: rgba(148, 163, 184, 0.14);
-        }
-
-        .ts-ord-card-head {
+        .ts-ord-head {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
           flex-wrap: wrap;
-          padding-bottom: 14px;
+          padding-bottom: 12px;
           border-bottom: 1px solid #e5e7eb;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
         }
 
-        body.ts-dark .ts-ord-card-head {
+        body.ts-dark .ts-ord-head {
           border-bottom-color: rgba(148, 163, 184, 0.14);
         }
 
-        .ts-ord-id-group {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-
-        .ts-ord-number {
-          font-size: 1.05rem;
-          font-weight: 900;
-          color: #1e1b4b;
-          background: #eef2ff;
-          padding: 5px 12px;
+        .ts-ord-status-select {
+          padding: 7px 12px;
           border-radius: 10px;
-        }
-
-        body.ts-dark .ts-ord-number {
-          background: rgba(99, 102, 241, 0.22);
-          color: #a5b4fc;
-        }
-
-        .ts-ord-date {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          font-size: 0.83rem;
-          color: #6b7280;
-          font-weight: 600;
-        }
-
-        body.ts-dark .ts-ord-date {
-          color: #94a3b8;
-        }
-
-        .ts-ord-status-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 5px 12px;
-          border-radius: 999px;
-          font-size: 0.78rem;
-          font-weight: 800;
-        }
-
-        .ts-ord-status-badge.is-new {
-          background: #fff1f0;
-          color: #e11d48;
-          border: 1px solid #fecdd3;
-        }
-
-        body.ts-dark .ts-ord-status-badge.is-new {
-          background: rgba(244, 63, 94, 0.16);
-          color: #fda4af;
-          border-color: rgba(244, 63, 94, 0.35);
-        }
-
-        .ts-ord-status-badge.is-done {
-          background: #ecfdf5;
-          color: #059669;
-          border: 1px solid #a7f3d0;
-        }
-
-        body.ts-dark .ts-ord-status-badge.is-done {
-          background: rgba(16, 185, 129, 0.16);
-          color: #6ee7b7;
-          border-color: rgba(16, 185, 129, 0.35);
-        }
-
-        .ts-ord-status-toggle {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 14px;
-          border-radius: 11px;
-          border: none;
+          border: 1.5px solid #cbd5e1;
+          background: #ffffff;
+          color: #1e1b4b;
           font-size: 0.82rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
         }
 
-        .ts-ord-status-toggle.to-done {
-          background: #10b981;
-          color: #ffffff;
+        body.ts-dark .ts-ord-status-select {
+          background: #1e293b;
+          border-color: rgba(148, 163, 184, 0.25);
+          color: #f8fafc;
         }
 
-        .ts-ord-status-toggle.to-done:hover {
-          background: #059669;
-        }
-
-        .ts-ord-status-toggle.to-new {
-          background: #e5e7eb;
-          color: #374151;
-        }
-
-        body.ts-dark .ts-ord-status-toggle.to-new {
-          background: #334155;
-          color: #e2e8f0;
-        }
-
-        .ts-ord-body-grid {
+        .ts-ord-grid {
           display: grid;
           grid-template-columns: 1fr 1.25fr;
-          gap: 20px;
-          align-items: start;
+          gap: 18px;
         }
 
-        .ts-ord-customer-box {
+        .ts-ord-box {
           background: #ffffff;
           border: 1px solid #e5e7eb;
           border-radius: 16px;
-          padding: 15px 16px;
+          padding: 14px;
+          font-size: 0.87rem;
           display: flex;
           flex-direction: column;
-          gap: 9px;
-          font-size: 0.88rem;
+          gap: 8px;
         }
 
-        body.ts-dark .ts-ord-customer-box {
+        body.ts-dark .ts-ord-box {
           background: #1e293b;
           border-color: rgba(148, 163, 184, 0.16);
-        }
-
-        .ts-ord-c-row {
-          display: flex;
-          align-items: flex-start;
-          gap: 9px;
-          color: #374151;
-          line-height: 1.45;
-        }
-
-        body.ts-dark .ts-ord-c-row {
           color: #cbd5e1;
         }
 
-        .ts-ord-c-row svg {
-          color: #6366f1;
-          flex-shrink: 0;
-          margin-top: 2px;
-        }
-
-        body.ts-dark .ts-ord-c-row svg {
-          color: #818cf8;
-        }
-
-        .ts-ord-items-box {
-          background: #ffffff;
-          border: 1px solid #e5e7eb;
-          border-radius: 16px;
-          padding: 15px 16px;
+        .ts-note-row {
           display: flex;
-          flex-direction: column;
-          gap: 10px;
+          gap: 8px;
+          margin-top: 8px;
         }
 
-        body.ts-dark .ts-ord-items-box {
-          background: #1e293b;
+        .ts-note-input {
+          flex: 1;
+          padding: 8px 12px;
+          border-radius: 10px;
+          border: 1px solid #cbd5e1;
+          background: #f8fafc;
+          font-size: 0.83rem;
+          color: #111827;
+        }
+
+        body.ts-dark .ts-note-input {
+          background: #0f172a;
+          border-color: rgba(148, 163, 184, 0.24);
+          color: #f8fafc;
+        }
+
+        /* PROMOS & SETTINGS */
+        .ts-promo-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+
+        .ts-promo-card-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 13px 15px;
+          border-radius: 15px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          margin-bottom: 10px;
+        }
+
+        body.ts-dark .ts-promo-card-row {
+          background: #0f172a;
           border-color: rgba(148, 163, 184, 0.16);
         }
 
-        .ts-ord-item-line {
+        /* PRINT RECEIPT MODAL */
+        .ts-receipt-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 1300;
+          background: rgba(15, 23, 42, 0.65);
+          backdrop-filter: blur(6px);
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          padding-bottom: 8px;
-          border-bottom: 1px dashed #f1f5f9;
+          justify-content: center;
+          padding: 20px;
         }
 
-        body.ts-dark .ts-ord-item-line {
-          border-bottom-color: rgba(148, 163, 184, 0.14);
-        }
-
-        .ts-ord-item-left {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .ts-ord-item-left img {
-          width: 42px;
-          height: 42px;
-          border-radius: 10px;
-          object-fit: cover;
-        }
-
-        .ts-ord-item-left strong {
-          display: block;
-          font-size: 0.88rem;
-          color: #1e1b4b;
-        }
-
-        body.ts-dark .ts-ord-item-left strong {
-          color: #f8fafc;
-        }
-
-        .ts-ord-item-left span {
-          font-size: 0.78rem;
-          color: #6b7280;
-        }
-
-        body.ts-dark .ts-ord-item-left span {
-          color: #94a3b8;
-        }
-
-        .ts-ord-item-sum {
-          font-size: 0.88rem;
-          font-weight: 800;
-          color: #1e1b4b;
-          white-space: nowrap;
-        }
-
-        body.ts-dark .ts-ord-item-sum {
-          color: #f8fafc;
-        }
-
-        .ts-ord-totals {
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
-          padding-top: 4px;
-          font-size: 0.84rem;
-          color: #4b5563;
-        }
-
-        body.ts-dark .ts-ord-totals {
-          color: #94a3b8;
-        }
-
-        .ts-ord-total-row {
-          display: flex;
-          justify-content: space-between;
-        }
-
-        .ts-ord-total-row.is-grand {
-          margin-top: 4px;
-          padding-top: 8px;
-          border-top: 1px solid #e5e7eb;
-          font-size: 0.98rem;
-          font-weight: 800;
-          color: #1e1b4b;
-        }
-
-        body.ts-dark .ts-ord-total-row.is-grand {
-          border-top-color: rgba(148, 163, 184, 0.2);
-          color: #f8fafc;
-        }
-
-        .ts-ord-total-row.is-grand strong {
-          color: #ff6f61;
-          font-size: 1.06rem;
+        .ts-receipt-sheet {
+          width: 100%;
+          max-width: 440px;
+          background: #ffffff;
+          color: #111827;
+          border-radius: 24px;
+          padding: 28px 24px;
+          box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
         }
 
         @media (max-width: 1024px) {
           .ts-admin-stats {
             grid-template-columns: repeat(2, 1fr);
           }
+          .ts-dash-grid,
           .ts-admin-workspace,
-          .ts-ord-body-grid {
+          .ts-ord-grid,
+          .ts-promo-grid {
             grid-template-columns: 1fr;
           }
           .ts-admin-form-card {
@@ -1508,22 +1946,20 @@ const AdminPanel = () => {
             grid-template-columns: 1fr;
           }
           .ts-al-item {
-            grid-template-columns: 72px 1fr;
+            grid-template-columns: 70px 1fr;
           }
           .ts-al-actions {
             grid-column: 1 / -1;
             justify-content: flex-end;
-            padding-top: 8px;
-            border-top: 1px solid rgba(148, 163, 184, 0.2);
           }
         }
       `}</style>
 
       <div className="ts-admin-page">
-        {/* HEADER */}
+        {/* TOP HEADER */}
         <motion.div
           className="ts-admin-header"
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <div>
@@ -1535,104 +1971,210 @@ const AdminPanel = () => {
             <p>{t("admin.subtitle")}</p>
           </div>
 
-          <button
-            type="button"
-            className="ts-admin-logout-btn"
-            onClick={handleLogout}
-          >
-            <LogOut size={17} />
-            <span>{t("admin.logoutBtn")}</span>
-          </button>
+          <div className="ts-admin-header-actions">
+            <button
+              type="button"
+              className="ts-admin-backup-btn"
+              onClick={exportFullBackupJSON}
+            >
+              <Download size={16} />
+              <span>JSON Backup</span>
+            </button>
+
+            <button
+              type="button"
+              className="ts-admin-logout-btn"
+              onClick={handleLogout}
+            >
+              <LogOut size={16} />
+              <span>{t("admin.logoutBtn")}</span>
+            </button>
+          </div>
         </motion.div>
 
-        {/* STATS */}
+        {/* KPI CARDS */}
         <div className="ts-admin-stats">
           <div className="ts-admin-stat">
             <div>
-              <span>{t("admin.statProducts")}</span>
-              <strong>{stats.count}</strong>
+              <span>{t("admin.statRevenue")}</span>
+              <strong>{formatPrice(stats.totalRevenue)}</strong>
+              <div className="ts-stat-sub">
+                {pt.avgOrderVal}: {formatPrice(stats.avgOrderValue)}
+              </div>
             </div>
-            <Package size={25} color="#ff6f61" />
-          </div>
-
-          <div className="ts-admin-stat">
-            <div>
-              <span>{t("admin.statAvg")}</span>
-              <strong>{formatPrice(stats.avgPrice)}</strong>
-            </div>
-            <DollarSign size={25} color="#6366f1" />
+            <TrendingUp size={26} color="#10b981" />
           </div>
 
           <div className="ts-admin-stat">
             <div>
               <span>{t("admin.statOrders")}</span>
-              <strong>
-                {stats.ordersCount}{" "}
-                {stats.newOrdersCount > 0 &&
-                  `(${stats.newOrdersCount} ${t("admin.statNew")})`}
-              </strong>
+              <strong>{stats.ordersCount}</strong>
+              <div className="ts-stat-sub">
+                {stats.newOrdersCount} {t("admin.statNew")}
+              </div>
             </div>
-            <ShoppingBag size={25} color="#f59e0b" />
+            <ShoppingBag size={26} color="#f59e0b" />
           </div>
 
           <div className="ts-admin-stat">
             <div>
-              <span>{t("admin.statRevenue")}</span>
-              <strong>{formatPrice(stats.totalRevenue)}</strong>
+              <span>{t("admin.statProducts")}</span>
+              <strong>
+                {stats.productCount} ({stats.totalStockUnits} {t("home.pcs")})
+              </strong>
+              <div
+                className={`ts-stat-sub ${
+                  stats.lowStockToys > 0 ? "is-warn" : ""
+                }`}
+              >
+                {stats.lowStockToys} {pt.lowStockCount}
+              </div>
             </div>
-            <ShieldCheck size={25} color="#10b981" />
+            <Package size={26} color="#ff6f61" />
+          </div>
+
+          <div className="ts-admin-stat">
+            <div>
+              <span>{pt.promoTitle}</span>
+              <strong>
+                {promos.filter((p) => p.active).length} / {promos.length}
+              </strong>
+              <div className="ts-stat-sub">{pt.activeWord}</div>
+            </div>
+            <Tag size={26} color="#6366f1" />
           </div>
         </div>
 
-        {/* SECTION TABS */}
+        {/* NAVIGATION TABS */}
         <div className="ts-admin-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "products"}
-            className={`ts-admin-tab-btn ${
-              activeTab === "products" ? "active" : ""
-            }`}
-            onClick={() => setActiveTab("products")}
-          >
-            {activeTab === "products" && (
-              <motion.span
-                layoutId="ts-admin-active-tab"
-                className="ts-admin-tab-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-            <Package size={17} />
-            <span>{t("admin.tabProducts")}</span>
-            <span className="ts-tab-count">{toys.length}</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "orders"}
-            className={`ts-admin-tab-btn ${
-              activeTab === "orders" ? "active" : ""
-            }`}
-            onClick={() => setActiveTab("orders")}
-          >
-            {activeTab === "orders" && (
-              <motion.span
-                layoutId="ts-admin-active-tab"
-                className="ts-admin-tab-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-            <ShoppingBag size={17} />
-            <span>{t("admin.tabOrders")}</span>
-            <span className="ts-tab-count">{orders.length}</span>
-          </button>
+          {[
+            { id: "dashboard", label: pt.tabDashboard, icon: BarChart3 },
+            {
+              id: "products",
+              label: pt.tabProducts,
+              icon: Package,
+              count: toys.length,
+            },
+            {
+              id: "orders",
+              label: pt.tabOrders,
+              icon: ShoppingBag,
+              count: visibleOrders.length,
+            },
+            { id: "promos", label: pt.tabPromos, icon: Sliders },
+          ].map((tabItem) => {
+            const Icon = tabItem.icon;
+            const isActive = activeTab === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`ts-admin-tab-btn ${isActive ? "active" : ""}`}
+                onClick={() => setActiveTab(tabItem.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="ts-admin-pro-tab"
+                    className="ts-admin-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <Icon size={16} />
+                <span>{tabItem.label}</span>
+                {typeof tabItem.count === "number" && (
+                  <span className="ts-tab-count">{tabItem.count}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        {/* TAB 1: PRODUCTS MANAGEMENT */}
-        {activeTab === "products" ? (
+        {/* TAB 1: ANALYTICS DASHBOARD */}
+        {activeTab === "dashboard" && (
+          <div className="ts-dash-grid">
+            <div className="ts-panel-card">
+              <h2>
+                <BarChart3 size={20} color="#ff6f61" />
+                <span>{pt.weeklyChartTitle}</span>
+              </h2>
+              <p className="ts-panel-sub">{pt.weeklyChartSub}</p>
+
+              <div className="ts-chart-bars">
+                {weeklyChartData.map((bar) => (
+                  <div key={bar.day} className="ts-chart-col">
+                    <span className="ts-chart-val">
+                      {Math.round(bar.value / 1000)}k
+                    </span>
+                    <motion.div
+                      className="ts-chart-bar"
+                      initial={{ height: 0 }}
+                      animate={{ height: `${bar.percent}%` }}
+                      transition={{ duration: 0.45 }}
+                    />
+                    <span className="ts-chart-day">{bar.day}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ts-panel-card">
+              <h2>
+                <Star size={20} color="#f59e0b" />
+                <span>{pt.topToysTitle}</span>
+              </h2>
+              <p className="ts-panel-sub">{pt.quickActionsTitle}</p>
+
+              <div className="ts-top-list">
+                {enrichedToys.slice(0, 3).map((item) => (
+                  <div key={item.id} className="ts-top-row">
+                    <div className="ts-top-row-left">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        onError={(e) => {
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
+                      />
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>
+                          {formatPrice(item.price)} • {pt.stockWord}:{" "}
+                          {item.meta.stock}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="ts-quick-export-col">
+                <button
+                  type="button"
+                  className="ts-export-btn"
+                  onClick={exportProductsCSV}
+                >
+                  <Download size={15} />
+                  <span>{pt.exportProductsCsv}</span>
+                </button>
+                <button
+                  type="button"
+                  className="ts-export-btn"
+                  onClick={exportOrdersCSV}
+                >
+                  <Download size={15} />
+                  <span>{pt.exportOrdersCsv}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: PRODUCTS & INVENTORY */}
+        {activeTab === "products" && (
           <div className="ts-admin-workspace">
-            {/* LEFT: ADD / EDIT FORM */}
+            {/* ADD / EDIT FORM */}
             <div
               ref={formRef}
               className={`ts-admin-form-card ${
@@ -1643,12 +2185,12 @@ const AdminPanel = () => {
                 <h2>
                   {editingId !== null ? (
                     <>
-                      <Pencil size={19} color="#6366f1" />
+                      <Pencil size={18} color="#6366f1" />
                       <span>{t("admin.editTitle")}</span>
                     </>
                   ) : (
                     <>
-                      <Plus size={20} color="#ff6f61" />
+                      <Plus size={19} color="#ff6f61" />
                       <span>{t("admin.addTitle")}</span>
                     </>
                   )}
@@ -1668,13 +2210,10 @@ const AdminPanel = () => {
 
               <form className="ts-af-form" onSubmit={handleSubmit}>
                 <div className="ts-af-group">
-                  <label className="ts-af-label" htmlFor="ts-af-name">
-                    {t("admin.nameLabel")}
-                  </label>
+                  <label className="ts-af-label">{t("admin.nameLabel")}</label>
                   <div className="ts-af-input-box">
-                    <Package size={17} className="ts-af-icon" />
+                    <Package size={16} className="ts-af-icon" />
                     <input
-                      id="ts-af-name"
                       name="name"
                       type="text"
                       className="ts-af-input"
@@ -1685,34 +2224,105 @@ const AdminPanel = () => {
                   </div>
                 </div>
 
+                <div className="ts-af-row-2">
+                  <div className="ts-af-group">
+                    <label className="ts-af-label">{t("admin.priceLabel")}</label>
+                    <div className="ts-af-input-box">
+                      <DollarSign size={16} className="ts-af-icon" />
+                      <input
+                        name="price"
+                        type="number"
+                        min="1000"
+                        step="1000"
+                        className="ts-af-input"
+                        placeholder="250000"
+                        value={form.price}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ts-af-group">
+                    <label className="ts-af-label">{pt.discountLabel}</label>
+                    <div className="ts-af-input-box">
+                      <Percent size={16} className="ts-af-icon" />
+                      <input
+                        name="discount"
+                        type="number"
+                        min="0"
+                        max="90"
+                        className="ts-af-input"
+                        value={form.discount}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ts-af-row-2">
+                  <div className="ts-af-group">
+                    <label className="ts-af-label">{pt.categoryLabel}</label>
+                    <select
+                      name="category"
+                      className="ts-af-select"
+                      value={form.category}
+                      onChange={handleInputChange}
+                    >
+                      {CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="ts-af-group">
+                    <label className="ts-af-label">{pt.ageLabel}</label>
+                    <select
+                      name="ageGroup"
+                      className="ts-af-select"
+                      value={form.ageGroup}
+                      onChange={handleInputChange}
+                    >
+                      {AGE_GROUPS.map((age) => (
+                        <option key={age} value={age}>
+                          {age}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div className="ts-af-group">
-                  <label className="ts-af-label" htmlFor="ts-af-price">
-                    {t("admin.priceLabel")}
-                  </label>
+                  <label className="ts-af-label">{pt.stockLabel}</label>
                   <div className="ts-af-input-box">
-                    <DollarSign size={17} className="ts-af-icon" />
+                    <Layers size={16} className="ts-af-icon" />
                     <input
-                      id="ts-af-price"
-                      name="price"
+                      name="stock"
                       type="number"
-                      min="1000"
-                      step="1000"
+                      min="0"
                       className="ts-af-input"
-                      placeholder="250000"
-                      value={form.price}
+                      value={form.stock}
                       onChange={handleInputChange}
                     />
                   </div>
                 </div>
 
+                <label className="ts-af-check-row">
+                  <input
+                    name="featured"
+                    type="checkbox"
+                    checked={form.featured}
+                    onChange={handleInputChange}
+                  />
+                  <span>{pt.featuredLabel}</span>
+                </label>
+
                 <div className="ts-af-group">
-                  <label className="ts-af-label" htmlFor="ts-af-image">
-                    {t("admin.imageLabel")}
-                  </label>
+                  <label className="ts-af-label">{t("admin.imageLabel")}</label>
                   <div className="ts-af-input-box">
-                    <ImageIcon size={17} className="ts-af-icon" />
+                    <ImageIcon size={16} className="ts-af-icon" />
                     <input
-                      id="ts-af-image"
                       name="image"
                       type="text"
                       className="ts-af-input"
@@ -1722,7 +2332,7 @@ const AdminPanel = () => {
                     />
                   </div>
 
-                  <div className="ts-af-upload-row">
+                  <div>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -1735,7 +2345,7 @@ const AdminPanel = () => {
                       className="ts-af-file-btn"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      <Upload size={15} />
+                      <Upload size={14} />
                       <span>{t("admin.uploadBtn")}</span>
                     </button>
                   </div>
@@ -1757,29 +2367,25 @@ const AdminPanel = () => {
                           if (fileInputRef.current)
                             fileInputRef.current.value = "";
                         }}
-                        title="Remove"
                       >
-                        <X size={14} />
+                        <X size={13} />
                       </button>
                     </div>
                   )}
                 </div>
 
                 <div className="ts-af-group">
-                  <label className="ts-af-label" htmlFor="ts-af-desc">
-                    {t("admin.descLabel")}
-                  </label>
+                  <label className="ts-af-label">{t("admin.descLabel")}</label>
                   <div
                     className="ts-af-input-box"
                     style={{ alignItems: "flex-start" }}
                   >
                     <FileText
-                      size={17}
+                      size={16}
                       className="ts-af-icon"
-                      style={{ top: "14px" }}
+                      style={{ top: "13px" }}
                     />
                     <textarea
-                      id="ts-af-desc"
                       name="description"
                       className="ts-af-textarea"
                       placeholder={t("admin.descPh")}
@@ -1791,7 +2397,7 @@ const AdminPanel = () => {
 
                 {formError && (
                   <div className="ts-af-error" role="alert">
-                    <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                    <AlertCircle size={15} />
                     <span>{formError}</span>
                   </div>
                 )}
@@ -1805,12 +2411,12 @@ const AdminPanel = () => {
                 >
                   {editingId !== null ? (
                     <>
-                      <Check size={18} />
+                      <Check size={17} />
                       <span>{t("admin.saveBtn")}</span>
                     </>
                   ) : (
                     <>
-                      <Plus size={18} />
+                      <Plus size={17} />
                       <span>{t("admin.addBtn")}</span>
                     </>
                   )}
@@ -1818,342 +2424,912 @@ const AdminPanel = () => {
               </form>
             </div>
 
-            {/* RIGHT: PRODUCT LIST */}
-            <div className="ts-admin-list-panel">
-              <div className="ts-al-top">
-                <h2>
+            {/* PRODUCT LIST */}
+            <div className="ts-panel-card">
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  flexWrap: "wrap",
+                  marginBottom: "16px",
+                }}
+              >
+                <h2 style={{ margin: 0 }}>
                   {t("admin.existingTitle")} ({filteredToys.length})
                 </h2>
-                <div className="ts-al-search">
-                  <Search size={16} />
-                  <input
-                    type="text"
-                    placeholder={t("admin.searchListPh")}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ position: "relative" }}>
+                    <Search
+                      size={15}
+                      style={{
+                        position: "absolute",
+                        left: "11px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "#9ca3af",
+                      }}
+                    />
+                    <input
+                      type="text"
+                      className="ts-af-input"
+                      style={{ paddingLeft: "34px", width: "210px" }}
+                      placeholder={t("admin.searchListPh")}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    className="ts-export-btn"
+                    style={{ width: "auto", padding: "10px 14px" }}
+                    onClick={exportProductsCSV}
+                  >
+                    <Download size={14} />
+                    <span>CSV</span>
+                  </button>
                 </div>
+              </div>
+
+              {/* CATEGORY & LOW STOCK CHIPS */}
+              <div className="ts-al-filters">
+                <button
+                  type="button"
+                  className={`ts-al-chip ${
+                    categoryFilter === "all" ? "active" : ""
+                  }`}
+                  onClick={() => setCategoryFilter("all")}
+                >
+                  {pt.allCategories}
+                </button>
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`ts-al-chip ${
+                      categoryFilter === cat ? "active" : ""
+                    }`}
+                    onClick={() => setCategoryFilter(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={`ts-al-chip ${lowStockFilter ? "active" : ""}`}
+                  onClick={() => setLowStockFilter((p) => !p)}
+                >
+                  <AlertTriangle
+                    size={12}
+                    style={{ marginRight: "4px", verticalAlign: "middle" }}
+                  />
+                  {pt.lowStockOnly}
+                </button>
               </div>
 
               {filteredToys.length > 0 ? (
-                <div className="ts-al-items">
-                  <AnimatePresence initial={false}>
-                    {filteredToys.map((toy) => {
-                      const isBeingEdited = editingId === toy.id;
-                      const isConfirmingDelete = deleteConfirmId === toy.id;
+                <div>
+                  {filteredToys.map((toy, idx) => {
+                    const isConfirmingDelete = deleteConfirmId === toy.id;
+                    const isLowStock = Number(toy.meta.stock) <= 5;
 
-                      return (
-                        <motion.div
-                          layout
-                          key={toy.id}
-                          className={`ts-al-item ${
-                            isBeingEdited ? "is-active-edit" : ""
-                          }`}
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, x: -24 }}
-                          transition={{ duration: 0.25 }}
-                        >
-                          <img
-                            src={toy.image}
-                            alt={toy.name}
-                            className="ts-al-thumb"
-                            onError={(e) => {
-                              e.currentTarget.src = FALLBACK_IMAGE;
-                            }}
-                          />
+                    return (
+                      <div key={toy.id} className="ts-al-item">
+                        <img
+                          src={toy.image}
+                          alt={toy.name}
+                          className="ts-al-thumb"
+                          onError={(e) => {
+                            e.currentTarget.src = FALLBACK_IMAGE;
+                          }}
+                        />
 
-                          <div className="ts-al-info">
-                            <h3>{toy.name}</h3>
-                            <span className="ts-al-price">
-                              {formatPrice(toy.price)}
+                        <div className="ts-al-info">
+                          <div className="ts-al-badges">
+                            <span className="ts-mini-badge">
+                              {toy.meta.category}
                             </span>
-                            <p className="ts-al-desc">{toy.description}</p>
-                          </div>
-
-                          <div className="ts-al-actions">
-                            {isConfirmingDelete ? (
-                              <>
-                                <button
-                                  type="button"
-                                  className="ts-al-btn-confirm"
-                                  onClick={() => {
-                                    deleteToy(toy.id);
-                                    setDeleteConfirmId(null);
-                                    if (editingId === toy.id) {
-                                      handleCancelEdit();
-                                    }
-                                  }}
-                                >
-                                  <Check size={15} />
-                                  <span>{t("admin.deleteBtn")}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ts-al-btn-cancel"
-                                  onClick={() => setDeleteConfirmId(null)}
-                                >
-                                  <X size={15} />
-                                </button>
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  className="ts-al-btn-edit"
-                                  onClick={() => handleStartEdit(toy)}
-                                  title={t("admin.editBtn")}
-                                >
-                                  <Pencil size={15} />
-                                  <span>{t("admin.editBtn")}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ts-al-btn-del"
-                                  onClick={() => setDeleteConfirmId(toy.id)}
-                                  title={t("admin.deleteBtn")}
-                                >
-                                  <Trash2 size={15} />
-                                </button>
-                              </>
+                            <span className="ts-mini-badge">
+                              {toy.meta.ageGroup}
+                            </span>
+                            {toy.meta.featured && (
+                              <span className="ts-mini-badge is-hit">
+                                ★ HIT
+                              </span>
+                            )}
+                            {Number(toy.meta.discount) > 0 && (
+                              <span className="ts-mini-badge is-disc">
+                                -{toy.meta.discount}%
+                              </span>
                             )}
                           </div>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
+
+                          <h3>{toy.name}</h3>
+                          <div
+                            style={{
+                              fontWeight: 800,
+                              color: "#ff6f61",
+                              fontSize: "0.92rem",
+                            }}
+                          >
+                            {formatPrice(toy.price)}
+                          </div>
+
+                          <div className="ts-stock-ctrl">
+                            <span>
+                              {pt.stockWord}:{" "}
+                              <strong
+                                style={{
+                                  color: isLowStock ? "#ef4444" : "#10b981",
+                                }}
+                              >
+                                {toy.meta.stock}
+                              </strong>
+                            </span>
+                            <button
+                              type="button"
+                              className="ts-stock-btn"
+                              onClick={() => handleQuickStock(toy.id, idx, -1)}
+                            >
+                              -
+                            </button>
+                            <button
+                              type="button"
+                              className="ts-stock-btn"
+                              onClick={() => handleQuickStock(toy.id, idx, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="ts-al-actions">
+                          {isConfirmingDelete ? (
+                            <>
+                              <button
+                                type="button"
+                                className="ts-icon-action"
+                                style={{
+                                  background: "#ef4444",
+                                  color: "#ffffff",
+                                }}
+                                onClick={() => {
+                                  deleteToy(toy.id);
+                                  setDeleteConfirmId(null);
+                                  if (editingId === toy.id) handleCancelEdit();
+                                }}
+                              >
+                                <Check size={14} />
+                                <span>{t("admin.deleteBtn")}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="ts-icon-action"
+                                style={{
+                                  background: "#e5e7eb",
+                                  color: "#374151",
+                                }}
+                                onClick={() => setDeleteConfirmId(null)}
+                              >
+                                <X size={14} />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className="ts-icon-action"
+                                style={{
+                                  background: "#f3f4f6",
+                                  color: "#374151",
+                                }}
+                                onClick={() => handleDuplicateToy(toy)}
+                                title={pt.duplicateBtn}
+                              >
+                                <Copy size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                className="ts-icon-action"
+                                style={{
+                                  background: "#eef2ff",
+                                  color: "#4f46e5",
+                                }}
+                                onClick={() => handleStartEdit(toy)}
+                              >
+                                <Pencil size={14} />
+                                <span>{t("admin.editBtn")}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="ts-icon-action"
+                                style={{
+                                  background: "#fef2f2",
+                                  color: "#ef4444",
+                                }}
+                                onClick={() => setDeleteConfirmId(toy.id)}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
-                <div className="ts-al-empty">{t("admin.emptyProducts")}</div>
+                <div style={{ textAlign: "center", padding: "36px" }}>
+                  {t("admin.emptyProducts")}
+                </div>
               )}
             </div>
           </div>
-        ) : (
-          /* TAB 2: CUSTOMER ORDERS */
-          <div className="ts-orders-panel">
-            <div className="ts-ord-toolbar">
-              <div className="ts-ord-filters">
-                <button
-                  type="button"
-                  className={`ts-ord-filter-pill ${
-                    orderStatusFilter === "all" ? "active" : ""
-                  }`}
-                  onClick={() => setOrderStatusFilter("all")}
-                >
-                  {t("admin.filterAll")} ({orders.length})
-                </button>
-                <button
-                  type="button"
-                  className={`ts-ord-filter-pill ${
-                    orderStatusFilter === "new" ? "active" : ""
-                  }`}
-                  onClick={() => setOrderStatusFilter("new")}
-                >
-                  {t("admin.filterNew")} ({stats.newOrdersCount})
-                </button>
-                <button
-                  type="button"
-                  className={`ts-ord-filter-pill ${
-                    orderStatusFilter === "delivered" ? "active" : ""
-                  }`}
-                  onClick={() => setOrderStatusFilter("delivered")}
-                >
-                  {t("admin.filterDelivered")} (
-                  {orders.length - stats.newOrdersCount})
-                </button>
+        )}
+
+        {/* TAB 3: ORDERS CRM */}
+        {activeTab === "orders" && (
+          <div className="ts-panel-card">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                flexWrap: "wrap",
+                marginBottom: "20px",
+              }}
+            >
+              <div className="ts-al-filters" style={{ marginBottom: 0 }}>
+                {[
+                  { id: "all", label: t("admin.filterAll") },
+                  { id: "new", label: pt.statusNew },
+                  { id: "processing", label: pt.statusProcessing },
+                  { id: "delivered", label: pt.statusDelivered },
+                  { id: "cancelled", label: pt.statusCancelled },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`ts-al-chip ${
+                      orderStatusFilter === f.id ? "active" : ""
+                    }`}
+                    onClick={() => setOrderStatusFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="ts-al-search">
-                <Search size={16} />
-                <input
-                  type="text"
-                  placeholder={t("admin.searchOrdersPh")}
-                  value={orderSearch}
-                  onChange={(e) => setOrderSearch(e.target.value)}
-                />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <div style={{ position: "relative" }}>
+                  <Search
+                    size={15}
+                    style={{
+                      position: "absolute",
+                      left: "11px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "#9ca3af",
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="ts-af-input"
+                    style={{ paddingLeft: "34px", width: "230px" }}
+                    placeholder={t("admin.searchOrdersPh")}
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="ts-export-btn"
+                  style={{ width: "auto", padding: "10px 14px" }}
+                  onClick={exportOrdersCSV}
+                >
+                  <Download size={14} />
+                  <span>CSV</span>
+                </button>
               </div>
             </div>
 
             {filteredOrders.length > 0 ? (
-              <div className="ts-ord-list">
-                <AnimatePresence initial={false}>
-                  {filteredOrders.map((order) => {
-                    const status = orderStatuses[order.id] || "new";
-                    const isDelivered = status === "delivered";
+              <div>
+                {filteredOrders.map((order) => {
+                  const status = orderStatuses[order.id] || "new";
+                  const currentDraft =
+                    noteDrafts[order.id] !== undefined
+                      ? noteDrafts[order.id]
+                      : orderNotes[order.id] || "";
 
-                    return (
-                      <motion.article
-                        layout
-                        key={order.id}
-                        className={`ts-ord-card ${
-                          isDelivered ? "is-delivered" : ""
-                        }`}
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -14 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        <div className="ts-ord-card-head">
-                          <div className="ts-ord-id-group">
-                            <span className="ts-ord-number">
-                              #{order.orderNumber}
-                            </span>
-                            <span
-                              className={`ts-ord-status-badge ${
-                                isDelivered ? "is-done" : "is-new"
-                              }`}
-                            >
-                              {isDelivered ? (
-                                <>
-                                  <CheckCircle2 size={14} />{" "}
-                                  {t("admin.statusDone")}
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles size={14} />{" "}
-                                  {t("admin.statusNew")}
-                                </>
-                              )}
-                            </span>
-                            <span className="ts-ord-date">
-                              <Clock size={14} /> {order.createdAt}
-                            </span>
-                          </div>
+                  return (
+                    <article key={order.id} className="ts-ord-card">
+                      <div className="ts-ord-head">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "10px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <strong
+                            style={{
+                              padding: "4px 11px",
+                              borderRadius: "9px",
+                              background: "#eef2ff",
+                              color: "#4f46e5",
+                            }}
+                          >
+                            #{order.orderNumber}
+                          </strong>
+                          <span style={{ fontSize: "0.82rem", opacity: 0.75 }}>
+                            <Clock
+                              size={13}
+                              style={{ verticalAlign: "middle" }}
+                            />{" "}
+                            {order.createdAt}
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <select
+                            className="ts-ord-status-select"
+                            value={status}
+                            onChange={(e) =>
+                              handleStatusChange(order, e.target.value)
+                            }
+                          >
+                            <option value="new">{pt.statusNew}</option>
+                            <option value="processing">
+                              {pt.statusProcessing}
+                            </option>
+                            <option value="delivered">
+                              {pt.statusDelivered}
+                            </option>
+                            <option value="cancelled">
+                              {pt.statusCancelled}
+                            </option>
+                          </select>
 
                           <button
                             type="button"
-                            className={`ts-ord-status-toggle ${
-                              isDelivered ? "to-new" : "to-done"
-                            }`}
-                            onClick={() => toggleOrderStatus(order)}
+                            className="ts-icon-action"
+                            style={{
+                              background: "#eef2ff",
+                              color: "#4f46e5",
+                            }}
+                            onClick={() => setReceiptOrder(order)}
                           >
-                            {isDelivered ? (
-                              <span>{t("admin.markNew")}</span>
-                            ) : (
-                              <>
-                                <Check size={15} />
-                                <span>{t("admin.markDone")}</span>
-                              </>
-                            )}
+                            <Printer size={14} />
+                            <span>{pt.printReceipt}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="ts-icon-action"
+                            style={{
+                              background: "#fef2f2",
+                              color: "#ef4444",
+                            }}
+                            onClick={() => handleHideOrder(order.id)}
+                          >
+                            <Trash2 size={14} />
                           </button>
                         </div>
+                      </div>
 
-                        <div className="ts-ord-body-grid">
-                          {/* CUSTOMER DETAILS */}
-                          <div className="ts-ord-customer-box">
-                            <div className="ts-ord-c-row">
-                              <User size={16} />
-                              <div>
-                                <strong>{order.customer?.fullName}</strong>
-                              </div>
-                            </div>
-
-                            <div className="ts-ord-c-row">
-                              <Phone size={16} />
-                              <a
-                                href={`tel:${order.customer?.phone}`}
-                                style={{
-                                  color: "#6366f1",
-                                  fontWeight: 700,
-                                  textDecoration: "none",
-                                }}
-                              >
-                                {order.customer?.phone}
-                              </a>
-                            </div>
-
-                            <div className="ts-ord-c-row">
-                              {order.deliveryMethod === "pickup" ? (
-                                <Store size={16} />
-                              ) : (
-                                <Truck size={16} />
-                              )}
-                              <span>
-                                <strong>
-                                  {getDeliveryLabel(order.deliveryMethod)}
-                                </strong>{" "}
-                                — {order.customer?.address}
-                              </span>
-                            </div>
-
-                            <div className="ts-ord-c-row">
-                              <CreditCard size={16} />
-                              <span>{order.customer?.paymentMethod}</span>
-                            </div>
-
-                            {order.giftWrap && (
-                              <div
-                                className="ts-ord-c-row"
-                                style={{ color: "#f59e0b", fontWeight: 700 }}
-                              >
-                                <Gift size={16} color="#f59e0b" />
-                                <span>{t("cart.giftWrapTitle")}</span>
-                              </div>
-                            )}
+                      <div className="ts-ord-grid">
+                        <div className="ts-ord-box">
+                          <div>
+                            <User
+                              size={15}
+                              style={{
+                                marginRight: "6px",
+                                verticalAlign: "middle",
+                                color: "#6366f1",
+                              }}
+                            />
+                            <strong>{order.customer?.fullName}</strong>
                           </div>
-
-                          {/* ORDERED ITEMS & TOTAL */}
-                          <div className="ts-ord-items-box">
-                            {order.items?.map((item) => (
-                              <div
-                                key={`${order.id}-${item.id}`}
-                                className="ts-ord-item-line"
-                              >
-                                <div className="ts-ord-item-left">
-                                  <img
-                                    src={item.image}
-                                    alt={item.name}
-                                    onError={(e) => {
-                                      e.currentTarget.src = FALLBACK_IMAGE;
-                                    }}
-                                  />
-                                  <div>
-                                    <strong>{item.name}</strong>
-                                    <span>
-                                      {formatPrice(item.price)} × {item.quantity}
-                                    </span>
-                                  </div>
-                                </div>
-                                <span className="ts-ord-item-sum">
-                                  {formatPrice(item.price * item.quantity)}
-                                </span>
-                              </div>
-                            ))}
-
-                            <div className="ts-ord-totals">
-                              <div className="ts-ord-total-row">
-                                <span>{t("cart.productsLabel")}:</span>
-                                <span>{formatPrice(order.subtotal)}</span>
-                              </div>
-                              <div className="ts-ord-total-row">
-                                <span>{t("cart.deliveryLabel")}</span>
-                                <span>
-                                  {order.deliveryFee === 0
-                                    ? t("cart.freeWord")
-                                    : formatPrice(order.deliveryFee)}
-                                </span>
-                              </div>
-                              <div className="ts-ord-total-row is-grand">
-                                <span>{t("cart.totalLabel")}</span>
-                                <strong>{formatPrice(order.total)}</strong>
-                              </div>
+                          <div>
+                            <Phone
+                              size={15}
+                              style={{
+                                marginRight: "6px",
+                                verticalAlign: "middle",
+                                color: "#6366f1",
+                              }}
+                            />
+                            <a
+                              href={`tel:${order.customer?.phone}`}
+                              style={{ color: "#6366f1", fontWeight: 700 }}
+                            >
+                              {order.customer?.phone}
+                            </a>
+                          </div>
+                          <div>
+                            {order.deliveryMethod === "pickup" ? (
+                              <Store
+                                size={15}
+                                style={{
+                                  marginRight: "6px",
+                                  verticalAlign: "middle",
+                                  color: "#6366f1",
+                                }}
+                              />
+                            ) : (
+                              <Truck
+                                size={15}
+                                style={{
+                                  marginRight: "6px",
+                                  verticalAlign: "middle",
+                                  color: "#6366f1",
+                                }}
+                              />
+                            )}
+                            <span>
+                              <strong>
+                                {getDeliveryLabel(order.deliveryMethod)}
+                              </strong>{" "}
+                              — {order.customer?.address}
+                            </span>
+                          </div>
+                          <div>
+                            <CreditCard
+                              size={15}
+                              style={{
+                                marginRight: "6px",
+                                verticalAlign: "middle",
+                                color: "#6366f1",
+                              }}
+                            />
+                            <span>{order.customer?.paymentMethod}</span>
+                          </div>
+                          {order.giftWrap && (
+                            <div style={{ color: "#f59e0b", fontWeight: 700 }}>
+                              <Gift
+                                size={15}
+                                style={{
+                                  marginRight: "6px",
+                                  verticalAlign: "middle",
+                                }}
+                              />
+                              <span>{t("cart.giftWrapTitle")}</span>
                             </div>
+                          )}
+
+                          {/* ADMIN ICHKI IZOH */}
+                          <div className="ts-note-row">
+                            <input
+                              type="text"
+                              className="ts-note-input"
+                              placeholder={pt.notePlaceholder}
+                              value={currentDraft}
+                              onChange={(e) =>
+                                setNoteDrafts((prev) => ({
+                                  ...prev,
+                                  [order.id]: e.target.value,
+                                }))
+                              }
+                            />
+                            <button
+                              type="button"
+                              className="ts-icon-action"
+                              style={{
+                                background: "#10b981",
+                                color: "#ffffff",
+                              }}
+                              onClick={() => handleSaveOrderNote(order.id)}
+                            >
+                              {pt.saveNote}
+                            </button>
                           </div>
                         </div>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
+
+                        <div className="ts-ord-box">
+                          {order.items?.map((item) => (
+                            <div
+                              key={`${order.id}-${item.id}`}
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                gap: "8px",
+                                paddingBottom: "6px",
+                                borderBottom:
+                                  "1px dashed rgba(148,163,184,0.25)",
+                              }}
+                            >
+                              <span>
+                                <strong>{item.name}</strong> × {item.quantity}
+                              </span>
+                              <strong>
+                                {formatPrice(item.price * item.quantity)}
+                              </strong>
+                            </div>
+                          ))}
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              paddingTop: "6px",
+                              fontSize: "0.98rem",
+                              fontWeight: 800,
+                            }}
+                          >
+                            <span>{t("cart.totalLabel")}</span>
+                            <span style={{ color: "#ff6f61" }}>
+                              {formatPrice(order.total)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             ) : (
-              <div className="ts-al-empty">
-                {orders.length === 0
+              <div style={{ textAlign: "center", padding: "36px" }}>
+                {visibleOrders.length === 0
                   ? t("admin.emptyOrders")
                   : t("admin.emptyFilteredOrders")}
               </div>
             )}
           </div>
         )}
+
+        {/* TAB 4: PROMOS & STORE SETTINGS */}
+        {activeTab === "promos" && (
+          <div className="ts-promo-grid">
+            {/* PROMO CODES */}
+            <div className="ts-panel-card">
+              <h2>
+                <Tag size={20} color="#ff6f61" />
+                <span>{pt.promoTitle}</span>
+              </h2>
+              <p className="ts-panel-sub">
+                TOY2026, BOLALIK10
+              </p>
+
+              <form
+                onSubmit={handleAddPromo}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1.2fr 0.8fr 1fr auto",
+                  gap: "8px",
+                  marginBottom: "18px",
+                }}
+              >
+                <input
+                  type="text"
+                  className="ts-af-select"
+                  placeholder={pt.promoCodePh}
+                  value={newPromo.code}
+                  onChange={(e) =>
+                    setNewPromo((p) => ({ ...p, code: e.target.value }))
+                  }
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max="90"
+                  className="ts-af-select"
+                  placeholder={pt.promoDiscPh}
+                  value={newPromo.discount}
+                  onChange={(e) =>
+                    setNewPromo((p) => ({ ...p, discount: e.target.value }))
+                  }
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="10000"
+                  className="ts-af-select"
+                  placeholder={pt.promoMinPh}
+                  value={newPromo.minOrder}
+                  onChange={(e) =>
+                    setNewPromo((p) => ({ ...p, minOrder: e.target.value }))
+                  }
+                />
+                <button
+                  type="submit"
+                  className="ts-af-submit"
+                  style={{ padding: "10px 14px" }}
+                >
+                  <Plus size={16} />
+                </button>
+              </form>
+
+              <div>
+                {promos.map((promo) => (
+                  <div key={promo.id} className="ts-promo-card-row">
+                    <div>
+                      <strong
+                        style={{
+                          fontSize: "0.96rem",
+                          letterSpacing: "0.04em",
+                          color: "#ff6f61",
+                        }}
+                      >
+                        {promo.code}
+                      </strong>{" "}
+                      <span
+                        style={{
+                          fontSize: "0.84rem",
+                          fontWeight: 700,
+                        }}
+                      >
+                        (-{promo.discount}%)
+                      </span>
+                      <div style={{ fontSize: "0.78rem", opacity: 0.75 }}>
+                        Min: {formatPrice(promo.minOrder)}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", gap: "6px" }}>
+                      <button
+                        type="button"
+                        className="ts-icon-action"
+                        style={{
+                          background: promo.active ? "#ecfdf5" : "#f3f4f6",
+                          color: promo.active ? "#059669" : "#6b7280",
+                        }}
+                        onClick={() => togglePromoActive(promo.id)}
+                      >
+                        {promo.active ? pt.activeWord : pt.pausedWord}
+                      </button>
+                      <button
+                        type="button"
+                        className="ts-icon-action"
+                        style={{ background: "#fef2f2", color: "#ef4444" }}
+                        onClick={() => deletePromo(promo.id)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* STORE SETTINGS */}
+            <div className="ts-panel-card">
+              <h2>
+                <Sliders size={20} color="#6366f1" />
+                <span>{pt.settingsTitle}</span>
+              </h2>
+              <p className="ts-panel-sub">ToyShop</p>
+
+              <div className="ts-af-form">
+                <div className="ts-af-group">
+                  <label className="ts-af-label">{t("contact.c2Title")}</label>
+                  <input
+                    type="text"
+                    className="ts-af-select"
+                    value={storeSettings.storePhone}
+                    onChange={(e) =>
+                      setStoreSettings((s) => ({
+                        ...s,
+                        storePhone: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="ts-af-group">
+                  <label className="ts-af-label">Telegram</label>
+                  <input
+                    type="text"
+                    className="ts-af-select"
+                    value={storeSettings.telegramAdmin}
+                    onChange={(e) =>
+                      setStoreSettings((s) => ({
+                        ...s,
+                        telegramAdmin: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="ts-af-group">
+                  <label className="ts-af-label">{t("contact.c3Title")}</label>
+                  <input
+                    type="text"
+                    className="ts-af-select"
+                    value={storeSettings.workHours}
+                    onChange={(e) =>
+                      setStoreSettings((s) => ({
+                        ...s,
+                        workHours: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <label className="ts-af-check-row">
+                  <input
+                    type="checkbox"
+                    checked={storeSettings.acceptingOrders}
+                    onChange={(e) =>
+                      setStoreSettings((s) => ({
+                        ...s,
+                        acceptingOrders: e.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{pt.acceptOrdersLabel}</span>
+                </label>
+
+                <button
+                  type="button"
+                  className="ts-af-submit is-edit-submit"
+                  onClick={() => showToast && showToast("OK!", "success")}
+                >
+                  <CheckCircle2 size={17} />
+                  <span>{pt.saveSettingsBtn}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* RECEIPT MODAL */}
+        <AnimatePresence>
+          {receiptOrder && (
+            <motion.div
+              className="ts-receipt-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setReceiptOrder(null)}
+            >
+              <motion.div
+                className="ts-receipt-sheet"
+                initial={{ scale: 0.92, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.92, opacity: 0 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    borderBottom: "1.5px dashed #cbd5e1",
+                    paddingBottom: "12px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: "1.15rem", color: "#1e1b4b" }}>
+                      ToyShop — {pt.receiptModalTitle}
+                    </strong>
+                    <div style={{ fontSize: "0.82rem", color: "#6b7280" }}>
+                      #{receiptOrder.orderNumber} • {receiptOrder.createdAt}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReceiptOrder(null)}
+                    style={{
+                      border: "none",
+                      background: "#f3f4f6",
+                      borderRadius: "8px",
+                      padding: "6px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    fontSize: "0.88rem",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div>
+                    <strong>{t("cart.customerLabel")}</strong>{" "}
+                    {receiptOrder.customer?.fullName}
+                  </div>
+                  <div>
+                    <strong>{t("cart.telLabel")}</strong>{" "}
+                    {receiptOrder.customer?.phone}
+                  </div>
+                  <div>
+                    <strong>{t("cart.addrLabel")}</strong>{" "}
+                    {receiptOrder.customer?.address}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderTop: "1px dashed #cbd5e1",
+                    borderBottom: "1px dashed #cbd5e1",
+                    padding: "12px 0",
+                    marginBottom: "14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                    fontSize: "0.88rem",
+                  }}
+                >
+                  {receiptOrder.items?.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <span>
+                        {item.name} × {item.quantity}
+                      </span>
+                      <strong>
+                        {formatPrice(item.price * item.quantity)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: "1.1rem",
+                    fontWeight: 900,
+                    color: "#ff6f61",
+                    marginBottom: "18px",
+                  }}
+                >
+                  <span>{t("cart.totalLabel")}</span>
+                  <span>{formatPrice(receiptOrder.total)}</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="ts-af-submit"
+                  style={{ width: "100%" }}
+                  onClick={() => window.print()}
+                >
+                  <Printer size={17} />
+                  <span>{pt.printNowBtn}</span>
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );
