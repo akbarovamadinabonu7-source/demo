@@ -51,7 +51,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -235,14 +235,13 @@ const Navbar = () => {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.22s ease;
+          transition: border-color 0.22s ease, color 0.22s ease, background 0.22s ease;
           flex-shrink: 0;
         }
 
         .ts-btn-theme:hover {
           border-color: #ff6f61;
           color: #ff6f61;
-          transform: translateY(-1px);
         }
 
         body.ts-dark .ts-btn-theme {
@@ -274,7 +273,7 @@ const Navbar = () => {
           font-size: 0.84rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .ts-lang-trigger:hover {
@@ -288,7 +287,7 @@ const Navbar = () => {
         }
 
         .ts-lang-chevron {
-          transition: transform 0.2s ease;
+          transition: transform 0.22s ease;
           opacity: 0.75;
         }
 
@@ -310,6 +309,7 @@ const Navbar = () => {
           display: flex;
           flex-direction: column;
           gap: 3px;
+          transform-origin: top right;
         }
 
         body.ts-dark .ts-lang-menu {
@@ -382,7 +382,7 @@ const Navbar = () => {
           font-weight: 700;
           font-size: 0.88rem;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
           white-space: nowrap;
         }
 
@@ -416,7 +416,7 @@ const Navbar = () => {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, color 0.2s ease;
         }
 
         .ts-btn-admin-login {
@@ -433,17 +433,12 @@ const Navbar = () => {
           color: #ffffff;
           background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
           box-shadow: 0 8px 20px rgba(30, 27, 75, 0.22);
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
           white-space: nowrap;
         }
 
         body.ts-dark .ts-btn-admin-login {
           background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
           box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
-        }
-
-        .ts-btn-admin-login:hover {
-          transform: translateY(-2px);
         }
 
         .ts-btn-admin-panel {
@@ -601,13 +596,19 @@ const Navbar = () => {
         }
       `}</style>
 
-      <header className={`ts-nav-header ${scrolled ? "is-scrolled" : ""}`}>
+      <motion.header
+        className={`ts-nav-header ${scrolled ? "is-scrolled" : ""}`}
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="ts-nav-container">
           <Link to="/" className="ts-nav-logo">
             <motion.div
               className="ts-nav-logo-badge"
-              whileHover={{ rotate: [0, -10, 10, 0], scale: 1.06 }}
-              transition={{ duration: 0.4 }}
+              whileHover={{ rotate: [0, -14, 14, -6, 0], scale: 1.09 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ duration: 0.5 }}
             >
               <Sparkles size={20} />
             </motion.div>
@@ -634,7 +635,7 @@ const Navbar = () => {
                         className="ts-nav-active-pill"
                         transition={{
                           type: "spring",
-                          stiffness: 380,
+                          stiffness: 400,
                           damping: 30,
                         }}
                       />
@@ -652,7 +653,8 @@ const Navbar = () => {
               type="button"
               className="ts-btn-theme"
               onClick={toggleTheme}
-              whileTap={{ scale: 0.92 }}
+              whileHover={{ scale: 1.07, y: -1 }}
+              whileTap={{ scale: 0.9 }}
               title={
                 theme === "dark" ? t("nav.lightMode") : t("nav.darkMode")
               }
@@ -667,7 +669,7 @@ const Navbar = () => {
                     initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.22 }}
                     style={{ display: "flex" }}
                   >
                     <Sun size={18} />
@@ -678,7 +680,7 @@ const Navbar = () => {
                     initial={{ rotate: 90, opacity: 0, scale: 0.6 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: -90, opacity: 0, scale: 0.6 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.22 }}
                     style={{ display: "flex" }}
                   >
                     <Moon size={18} />
@@ -689,10 +691,12 @@ const Navbar = () => {
 
             {/* 5 TILLI TIL TANLASH MENYUSI */}
             <div className="ts-lang-wrap" ref={langDropdownRef}>
-              <button
+              <motion.button
                 type="button"
                 className="ts-lang-trigger"
                 onClick={() => setLangMenuOpen((prev) => !prev)}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.95 }}
                 aria-expanded={langMenuOpen}
                 aria-label="Tilni tanlash"
               >
@@ -704,26 +708,27 @@ const Navbar = () => {
                     langMenuOpen ? "is-open" : ""
                   }`}
                 />
-              </button>
+              </motion.button>
 
               <AnimatePresence>
                 {langMenuOpen && (
                   <motion.div
                     className="ts-lang-menu"
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    initial={{ opacity: 0, y: 10, scale: 0.94 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                    transition={{ duration: 0.18 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.94 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
                   >
                     {LANGUAGES.map((item) => {
                       const isSelected = item.code === lang;
                       return (
-                        <button
+                        <motion.button
                           key={item.code}
                           type="button"
                           className={`ts-lang-option ${
                             isSelected ? "is-selected" : ""
                           }`}
+                          whileHover={{ x: 3 }}
                           onClick={() => {
                             setLang(item.code);
                             setLangMenuOpen(false);
@@ -734,7 +739,7 @@ const Navbar = () => {
                             <span>{item.label}</span>
                           </span>
                           {isSelected && <Check size={15} />}
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </motion.div>
@@ -742,22 +747,34 @@ const Navbar = () => {
               </AnimatePresence>
             </div>
 
-            {/* SAVATCHA TUGMASI */}
+            {/* SAVATCHA TUGMASI (SPRING SHAKE ANIMATSIYASI BILAN) */}
             <motion.button
               type="button"
               className="ts-btn-cart"
               onClick={openCart}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.94 }}
               aria-label={t("nav.cart")}
             >
-              <ShoppingBag size={17} />
+              <motion.span
+                key={`bag-${cartSummary.totalItems}`}
+                style={{ display: "inline-flex" }}
+                animate={
+                  cartSummary.totalItems > 0
+                    ? { rotate: [0, -16, 16, -10, 10, 0], scale: [1, 1.2, 1] }
+                    : { rotate: 0, scale: 1 }
+                }
+                transition={{ duration: 0.45 }}
+              >
+                <ShoppingBag size={17} />
+              </motion.span>
               <span className="ts-cart-label">{t("nav.cart")}</span>
               <motion.span
-                key={cartSummary.totalItems}
+                key={`count-${cartSummary.totalItems}`}
                 className="ts-cart-badge"
-                initial={{ scale: 0.7 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                initial={{ scale: 0.5, y: -4 }}
+                animate={{ scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 520, damping: 18 }}
               >
                 {cartSummary.totalItems}
               </motion.span>
@@ -769,7 +786,8 @@ const Navbar = () => {
                 type="button"
                 className="ts-btn-admin-login"
                 onClick={openLoginModal}
-                whileTap={{ scale: 0.96 }}
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.95 }}
                 aria-label={t("nav.adminLogin")}
               >
                 <ShieldCheck size={17} />
@@ -777,34 +795,39 @@ const Navbar = () => {
               </motion.button>
             ) : (
               <>
-                <Link
-                  to="/admin"
-                  className="ts-btn-admin-panel"
-                  aria-label={t("nav.adminPanel")}
-                >
-                  <LayoutDashboard size={16} />
-                  <span className="ts-admin-label">{t("nav.adminPanel")}</span>
-                </Link>
-                <button
+                <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.95 }}>
+                  <Link
+                    to="/admin"
+                    className="ts-btn-admin-panel"
+                    aria-label={t("nav.adminPanel")}
+                  >
+                    <LayoutDashboard size={16} />
+                    <span className="ts-admin-label">{t("nav.adminPanel")}</span>
+                  </Link>
+                </motion.div>
+                <motion.button
                   type="button"
                   className="ts-btn-logout"
                   onClick={handleLogout}
+                  whileHover={{ scale: 1.06 }}
+                  whileTap={{ scale: 0.92 }}
                   title={t("nav.logout")}
                   aria-label={t("nav.logout")}
                 >
                   <LogOut size={17} />
-                </button>
+                </motion.button>
               </>
             )}
 
-            <button
+            <motion.button
               type="button"
               className="ts-mobile-toggle"
               onClick={() => setMobileOpen((prev) => !prev)}
+              whileTap={{ scale: 0.92 }}
               aria-label="Menyu"
             >
               {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -816,7 +839,7 @@ const Navbar = () => {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               {NAV_LINKS.map((item) => (
                 <NavLink
@@ -852,7 +875,7 @@ const Navbar = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
+      </motion.header>
     </>
   );
 };

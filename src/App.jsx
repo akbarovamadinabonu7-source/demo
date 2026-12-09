@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -6,8 +6,13 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Info } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
+import { CheckCircle2, Info, ArrowUp } from "lucide-react";
 
 import { ToyProvider, useToys } from "./context/ToyContext";
 import Navbar from "./components/Navbar";
@@ -34,10 +39,10 @@ const ScrollToTop = () => {
 
 const PageTransition = ({ children }) => (
   <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -10 }}
-    transition={{ duration: 0.28, ease: "easeOut" }}
+    initial={{ opacity: 0, y: 18, scale: 0.985 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    exit={{ opacity: 0, y: -14, scale: 0.99 }}
+    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
   >
     {children}
   </motion.div>
@@ -46,6 +51,26 @@ const PageTransition = ({ children }) => (
 const AppLayout = () => {
   const { toast } = useToys();
   const location = useLocation();
+  const [showTopBtn, setShowTopBtn] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowTopBtn(window.scrollY > 340);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToTopSmooth = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <>
@@ -86,6 +111,18 @@ const AppLayout = () => {
           color-scheme: dark;
         }
 
+        .ts-scroll-progress {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #ff6f61 0%, #ff9a44 50%, #6366f1 100%);
+          transform-origin: 0%;
+          z-index: 1500;
+          pointer-events: none;
+        }
+
         .ts-app-shell {
           min-height: 100vh;
           display: flex;
@@ -94,6 +131,24 @@ const AppLayout = () => {
 
         .ts-app-main {
           flex: 1;
+        }
+
+        .ts-scroll-top-btn {
+          position: fixed;
+          bottom: 26px;
+          left: 26px;
+          z-index: 1100;
+          width: 46px;
+          height: 46px;
+          border-radius: 16px;
+          border: none;
+          background: linear-gradient(135deg, #ff6f61 0%, #ff8a5b 100%);
+          color: #ffffff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          box-shadow: 0 14px 28px rgba(255, 111, 97, 0.38);
         }
 
         .ts-toast-wrap {
@@ -129,6 +184,12 @@ const AppLayout = () => {
         }
 
         @media (max-width: 540px) {
+          .ts-scroll-top-btn {
+            left: 16px;
+            bottom: 78px;
+            width: 42px;
+            height: 42px;
+          }
           .ts-toast-wrap {
             left: 16px;
             right: 16px;
@@ -140,6 +201,9 @@ const AppLayout = () => {
           }
         }
       `}</style>
+
+      {/* Юқоридаги Scroll Progress чизиғи */}
+      <motion.div className="ts-scroll-progress" style={{ scaleX }} />
 
       <div className="ts-app-shell">
         <Navbar />
@@ -204,6 +268,27 @@ const AppLayout = () => {
 
         <Footer />
 
+        {/* Юқорига қайтиш тугмаси */}
+        <AnimatePresence>
+          {showTopBtn && (
+            <motion.button
+              type="button"
+              className="ts-scroll-top-btn"
+              onClick={scrollToTopSmooth}
+              initial={{ opacity: 0, scale: 0.5, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.5, y: 24 }}
+              whileHover={{ scale: 1.1, y: -4 }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 360, damping: 24 }}
+              aria-label="Scroll to top"
+            >
+              <ArrowUp size={20} />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Билдиришномалар (Toast) */}
         <div className="ts-toast-wrap" aria-live="polite">
           <AnimatePresence>
             {toast && (

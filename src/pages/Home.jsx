@@ -14,11 +14,81 @@ import {
   PhoneCall,
   ShoppingBag,
   Check,
+  Heart,
+  Rocket,
+  Puzzle,
 } from "lucide-react";
 import { useToys } from "../context/ToyContext";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80";
+
+const FLOATING_TOYS = [
+  {
+    id: "p1",
+    Icon: Star,
+    color: "#f59e0b",
+    bg: "rgba(245, 158, 11, 0.14)",
+    top: "12%",
+    left: "4%",
+    size: 18,
+    duration: 5.2,
+    delay: 0,
+  },
+  {
+    id: "p2",
+    Icon: Heart,
+    color: "#ff6f61",
+    bg: "rgba(255, 111, 97, 0.14)",
+    top: "68%",
+    left: "2%",
+    size: 17,
+    duration: 6.1,
+    delay: 0.6,
+  },
+  {
+    id: "p3",
+    Icon: Rocket,
+    color: "#6366f1",
+    bg: "rgba(99, 102, 241, 0.14)",
+    top: "14%",
+    left: "48%",
+    size: 19,
+    duration: 5.8,
+    delay: 1.1,
+  },
+  {
+    id: "p4",
+    Icon: Puzzle,
+    color: "#10b981",
+    bg: "rgba(16, 185, 129, 0.14)",
+    top: "76%",
+    left: "46%",
+    size: 18,
+    duration: 6.4,
+    delay: 0.4,
+  },
+];
+
+const heroContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 22 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 const Home = () => {
   const {
@@ -94,12 +164,12 @@ const Home = () => {
 
         .ts-hero-blob {
           position: absolute;
-          width: 440px;
-          height: 440px;
+          width: 460px;
+          height: 460px;
           border-radius: 50%;
           background: radial-gradient(
             circle,
-            rgba(255, 111, 97, 0.16) 0%,
+            rgba(255, 111, 97, 0.18) 0%,
             rgba(255, 154, 68, 0.06) 45%,
             transparent 70%
           );
@@ -107,6 +177,35 @@ const Home = () => {
           left: -100px;
           pointer-events: none;
           z-index: 0;
+        }
+
+        .ts-hero-blob-right {
+          position: absolute;
+          width: 380px;
+          height: 380px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(99, 102, 241, 0.14) 0%,
+            transparent 70%
+          );
+          bottom: -40px;
+          right: -60px;
+          pointer-events: none;
+          z-index: 0;
+        }
+
+        .ts-floating-particle {
+          position: absolute;
+          width: 40px;
+          height: 40px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+          z-index: 0;
+          backdrop-filter: blur(4px);
         }
 
         .ts-hero-content {
@@ -174,6 +273,8 @@ const Home = () => {
         }
 
         .ts-btn-primary {
+          position: relative;
+          overflow: hidden;
           display: inline-flex;
           align-items: center;
           gap: 10px;
@@ -187,12 +288,11 @@ const Home = () => {
           font-weight: 700;
           font-size: 1rem;
           box-shadow: 0 14px 28px rgba(255, 111, 97, 0.32);
-          transition: transform 0.22s ease, box-shadow 0.22s ease;
+          transition: box-shadow 0.22s ease;
         }
 
         .ts-btn-primary:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 18px 34px rgba(255, 111, 97, 0.4);
+          box-shadow: 0 18px 34px rgba(255, 111, 97, 0.44);
         }
 
         .ts-btn-secondary {
@@ -208,7 +308,7 @@ const Home = () => {
           font-size: 0.98rem;
           border: 1.5px solid rgba(30, 27, 75, 0.14);
           cursor: pointer;
-          transition: all 0.22s ease;
+          transition: background 0.22s ease, border-color 0.22s ease;
         }
 
         .ts-btn-secondary:hover {
@@ -288,6 +388,11 @@ const Home = () => {
           object-fit: cover;
           border-radius: 24px;
           display: block;
+          transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ts-hero-card-main:hover img {
+          transform: scale(1.04);
         }
 
         .ts-floating-badge {
@@ -399,7 +504,7 @@ const Home = () => {
           padding: 26px 22px;
           border: 1px solid rgba(30, 27, 75, 0.07);
           box-shadow: 0 10px 28px rgba(30, 27, 75, 0.04);
-          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+          transition: box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
         body.ts-dark .ts-feature-card {
@@ -409,8 +514,8 @@ const Home = () => {
         }
 
         .ts-feature-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 18px 36px rgba(30, 27, 75, 0.09);
+          border-color: rgba(255, 111, 97, 0.3);
+          box-shadow: 0 20px 40px rgba(30, 27, 75, 0.1);
         }
 
         .ts-feature-icon {
@@ -421,6 +526,11 @@ const Home = () => {
           align-items: center;
           justify-content: center;
           margin-bottom: 18px;
+          transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ts-feature-card:hover .ts-feature-icon {
+          transform: scale(1.12) rotate(-6deg);
         }
 
         .ts-feature-card h3 {
@@ -445,7 +555,7 @@ const Home = () => {
           color: #94a3b8;
         }
 
-        /* FEATURED TOYS GRID */
+        /* FEATURED TOYS GRID + SHINE SWEEP */
         .ts-toys-grid {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
@@ -453,6 +563,7 @@ const Home = () => {
         }
 
         .ts-toy-card {
+          position: relative;
           background: #ffffff;
           border-radius: 24px;
           overflow: hidden;
@@ -460,7 +571,7 @@ const Home = () => {
           box-shadow: 0 12px 30px rgba(30, 27, 75, 0.05);
           display: flex;
           flex-direction: column;
-          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+          transition: box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
         body.ts-dark .ts-toy-card {
@@ -470,8 +581,41 @@ const Home = () => {
         }
 
         .ts-toy-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 22px 42px rgba(30, 27, 75, 0.11);
+          border-color: rgba(255, 111, 97, 0.34);
+          box-shadow: 0 24px 46px rgba(30, 27, 75, 0.13);
+        }
+
+        /* SHINE SWEEP EFFECT */
+        .ts-toy-card::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -130%;
+          width: 65%;
+          height: 100%;
+          background: linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.34) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          transform: skewX(-22deg);
+          pointer-events: none;
+          z-index: 3;
+          transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.ts-dark .ts-toy-card::after {
+          background: linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.12) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+        }
+
+        .ts-toy-card:hover::after {
+          left: 165%;
         }
 
         .ts-toy-img-wrap {
@@ -489,17 +633,18 @@ const Home = () => {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          transition: transform 0.45s ease;
+          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .ts-toy-card:hover .ts-toy-img-wrap img {
-          transform: scale(1.07);
+          transform: scale(1.08);
         }
 
         .ts-toy-in-cart-pill {
           position: absolute;
           top: 12px;
           left: 12px;
+          z-index: 2;
           display: inline-flex;
           align-items: center;
           gap: 5px;
@@ -516,6 +661,7 @@ const Home = () => {
           position: absolute;
           top: 12px;
           right: 12px;
+          z-index: 2;
           width: 38px;
           height: 38px;
           border-radius: 12px;
@@ -527,7 +673,7 @@ const Home = () => {
           justify-content: center;
           cursor: pointer;
           box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, color 0.2s ease;
         }
 
         body.ts-dark .ts-toy-quick-btn {
@@ -618,11 +764,11 @@ const Home = () => {
           font-weight: 700;
           cursor: pointer;
           box-shadow: 0 6px 14px rgba(255, 111, 97, 0.25);
-          transition: transform 0.18s ease, box-shadow 0.18s ease;
+          transition: box-shadow 0.18s ease;
         }
 
         .ts-toy-cart-btn:hover {
-          box-shadow: 0 10px 20px rgba(255, 111, 97, 0.35);
+          box-shadow: 0 10px 20px rgba(255, 111, 97, 0.38);
         }
 
         .ts-toy-detail-btn {
@@ -634,7 +780,7 @@ const Home = () => {
           font-size: 0.83rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, color 0.2s ease;
         }
 
         body.ts-dark .ts-toy-detail-btn {
@@ -666,6 +812,17 @@ const Home = () => {
         body.ts-dark .ts-cta-banner {
           background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
           border: 1px solid rgba(129, 140, 248, 0.24);
+        }
+
+        .ts-cta-orb {
+          position: absolute;
+          width: 260px;
+          height: 260px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(255, 111, 97, 0.28) 0%, transparent 70%);
+          right: 10%;
+          top: -80px;
+          pointer-events: none;
         }
 
         .ts-cta-content {
@@ -804,6 +961,9 @@ const Home = () => {
           .ts-toys-grid {
             grid-template-columns: repeat(2, 1fr);
           }
+          .ts-floating-particle {
+            display: none;
+          }
         }
 
         @media (max-width: 640px) {
@@ -829,38 +989,88 @@ const Home = () => {
       <div className="ts-home">
         {/* 1. HERO SECTION */}
         <section className="ts-hero">
-          <div className="ts-hero-blob" />
+          <motion.div
+            className="ts-hero-blob"
+            animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="ts-hero-blob-right"
+            animate={{ scale: [1, 1.12, 1], opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          />
+
+          {/* Учиб юрувчи ўйинчоқ иконкалари */}
+          {FLOATING_TOYS.map((item) => {
+            const ParticleIcon = item.Icon;
+            return (
+              <motion.div
+                key={item.id}
+                className="ts-floating-particle"
+                style={{
+                  top: item.top,
+                  left: item.left,
+                  background: item.bg,
+                  color: item.color,
+                }}
+                animate={{
+                  y: [0, -14, 0],
+                  rotate: [0, 12, -10, 0],
+                }}
+                transition={{
+                  duration: item.duration,
+                  delay: item.delay,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <ParticleIcon size={item.size} />
+              </motion.div>
+            );
+          })}
 
           <motion.div
             className="ts-hero-content"
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            variants={heroContainerVariants}
+            initial="hidden"
+            animate="visible"
           >
-            <div className="ts-hero-pill">
-              <Sparkles size={16} />
+            <motion.div className="ts-hero-pill" variants={heroItemVariants}>
+              <motion.span
+                style={{ display: "inline-flex" }}
+                animate={{ rotate: [0, 18, -14, 0] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Sparkles size={16} />
+              </motion.span>
               <span>{t("home.pill")}</span>
-            </div>
+            </motion.div>
 
-            <h1 className="ts-hero-title">
+            <motion.h1 className="ts-hero-title" variants={heroItemVariants}>
               {t("home.titleStart")}{" "}
               <span className="highlight">{t("home.titleHighlight")}</span>{" "}
               {t("home.titleEnd")}
-            </h1>
+            </motion.h1>
 
-            <p className="ts-hero-desc">{t("home.desc")}</p>
+            <motion.p className="ts-hero-desc" variants={heroItemVariants}>
+              {t("home.desc")}
+            </motion.p>
 
-            <div className="ts-hero-actions">
-              <Link to="/catalog" className="ts-btn-primary">
-                <span>{t("home.ctaCatalog")}</span>
-                <ArrowRight size={19} />
-              </Link>
-              <Link to="/about" className="ts-btn-secondary">
-                <span>{t("home.ctaAbout")}</span>
-              </Link>
-            </div>
+            <motion.div className="ts-hero-actions" variants={heroItemVariants}>
+              <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
+                <Link to="/catalog" className="ts-btn-primary">
+                  <span>{t("home.ctaCatalog")}</span>
+                  <ArrowRight size={19} />
+                </Link>
+              </motion.div>
+              <motion.div whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
+                <Link to="/about" className="ts-btn-secondary">
+                  <span>{t("home.ctaAbout")}</span>
+                </Link>
+              </motion.div>
+            </motion.div>
 
-            <div className="ts-hero-stats">
+            <motion.div className="ts-hero-stats" variants={heroItemVariants}>
               <div className="ts-stat-item">
                 <strong>{toys.length}+</strong>
                 <span>{t("home.statToys")}</span>
@@ -873,26 +1083,31 @@ const Home = () => {
                 <strong>24h</strong>
                 <span>{t("home.statDelivery")}</span>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
 
           <motion.div
             className="ts-hero-visual"
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.15 }}
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="ts-hero-card-main">
+            <motion.div
+              className="ts-hero-card-main"
+              whileHover={{ y: -6, rotate: 0.6 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            >
               <img
                 src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1000&q=85"
                 alt="ToyShop Montessori"
               />
-            </div>
+            </motion.div>
 
             <motion.div
               className="ts-floating-badge ts-floating-top"
-              animate={{ y: [0, -8, 0] }}
+              animate={{ y: [0, -9, 0] }}
               transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ scale: 1.05 }}
             >
               <div
                 className="ts-floating-icon"
@@ -911,8 +1126,9 @@ const Home = () => {
 
             <motion.div
               className="ts-floating-badge ts-floating-bottom"
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              animate={{ y: [0, 9, 0] }}
+              transition={{ duration: 4.1, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ scale: 1.05 }}
             >
               <div
                 className="ts-floating-icon"
@@ -933,12 +1149,18 @@ const Home = () => {
 
         {/* 2. FEATURES SECTION */}
         <section className="ts-section">
-          <div className="ts-section-head">
+          <motion.div
+            className="ts-section-head"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45 }}
+          >
             <div>
               <span className="ts-section-tag">{t("home.whyTag")}</span>
               <h2 className="ts-section-title">{t("home.whyTitle")}</h2>
             </div>
-          </div>
+          </motion.div>
 
           <div className="ts-features-grid">
             {features.map((item, idx) => {
@@ -947,10 +1169,17 @@ const Home = () => {
                 <motion.div
                   key={item.title}
                   className="ts-feature-card"
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 26 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  whileHover={{ y: -8 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.08,
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 24,
+                  }}
                 >
                   <div
                     className="ts-feature-icon"
@@ -968,18 +1197,26 @@ const Home = () => {
 
         {/* 3. FEATURED TOYS SECTION */}
         <section className="ts-section">
-          <div className="ts-section-head">
+          <motion.div
+            className="ts-section-head"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45 }}
+          >
             <div>
               <span className="ts-section-tag">{t("home.topTag")}</span>
               <h2 className="ts-section-title">{t("home.topTitle")}</h2>
             </div>
-            <Link to="/catalog" className="ts-btn-secondary">
-              <span>
-                {t("home.viewAll")} ({toys.length})
-              </span>
-              <ArrowRight size={17} />
-            </Link>
-          </div>
+            <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.96 }}>
+              <Link to="/catalog" className="ts-btn-secondary">
+                <span>
+                  {t("home.viewAll")} ({toys.length})
+                </span>
+                <ArrowRight size={17} />
+              </Link>
+            </motion.div>
+          </motion.div>
 
           <div className="ts-toys-grid">
             {featuredToys.map((toy, idx) => {
@@ -988,10 +1225,17 @@ const Home = () => {
                 <motion.article
                   key={toy.id}
                   className="ts-toy-card"
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  whileHover={{ y: -8 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.08,
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 24,
+                  }}
                 >
                   <div className="ts-toy-img-wrap">
                     <img
@@ -1003,18 +1247,24 @@ const Home = () => {
                       }}
                     />
                     {qtyInCart > 0 && (
-                      <span className="ts-toy-in-cart-pill">
+                      <motion.span
+                        className="ts-toy-in-cart-pill"
+                        initial={{ scale: 0.7, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                      >
                         <Check size={13} /> {t("home.inCart")}: {qtyInCart}
-                      </span>
+                      </motion.span>
                     )}
-                    <button
+                    <motion.button
                       type="button"
                       className="ts-toy-quick-btn"
                       onClick={() => setSelectedToyId(toy.id)}
+                      whileHover={{ scale: 1.12, rotate: 6 }}
+                      whileTap={{ scale: 0.9 }}
                       title={t("home.details")}
                     >
                       <Eye size={17} />
-                    </button>
+                    </motion.button>
                   </div>
 
                   <div className="ts-toy-body">
@@ -1031,18 +1281,21 @@ const Home = () => {
                           type="button"
                           className="ts-toy-cart-btn"
                           onClick={() => addToCart(toy)}
-                          whileTap={{ scale: 0.96 }}
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.94 }}
                         >
                           <ShoppingBag size={15} />
                           <span>{t("home.addToCart")}</span>
                         </motion.button>
-                        <button
+                        <motion.button
                           type="button"
                           className="ts-toy-detail-btn"
                           onClick={() => setSelectedToyId(toy.id)}
+                          whileHover={{ scale: 1.04 }}
+                          whileTap={{ scale: 0.94 }}
                         >
                           {t("home.details")}
-                        </button>
+                        </motion.button>
                       </div>
                     </div>
                   </div>
@@ -1056,19 +1309,26 @@ const Home = () => {
         <section className="ts-section">
           <motion.div
             className="ts-cta-banner"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 26, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
+            <motion.div
+              className="ts-cta-orb"
+              animate={{ scale: [1, 1.2, 1], x: [0, 18, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            />
             <div className="ts-cta-content">
               <h2>{t("home.ctaBannerTitle")}</h2>
               <p>{t("home.ctaBannerDesc")}</p>
             </div>
-            <Link to="/contact" className="ts-btn-primary">
-              <PhoneCall size={18} />
-              <span>{t("home.ctaBannerBtn")}</span>
-            </Link>
+            <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
+              <Link to="/contact" className="ts-btn-primary">
+                <PhoneCall size={18} />
+                <span>{t("home.ctaBannerBtn")}</span>
+              </Link>
+            </motion.div>
           </motion.div>
         </section>
 
@@ -1084,19 +1344,22 @@ const Home = () => {
             >
               <motion.div
                 className="ts-qv-modal"
-                initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                initial={{ opacity: 0, scale: 0.9, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 20 }}
+                exit={{ opacity: 0, scale: 0.9, y: 24 }}
+                transition={{ type: "spring", stiffness: 360, damping: 28 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <button
+                <motion.button
                   type="button"
                   className="ts-qv-close"
                   onClick={() => setSelectedToyId(null)}
+                  whileHover={{ rotate: 90, scale: 1.08 }}
+                  whileTap={{ scale: 0.9 }}
                   aria-label="Close"
                 >
                   <X size={18} />
-                </button>
+                </motion.button>
 
                 <img
                   src={selectedToy.image}
@@ -1141,7 +1404,8 @@ const Home = () => {
                       type="button"
                       className="ts-btn-primary"
                       style={{ justifyContent: "center", width: "100%" }}
-                      whileTap={{ scale: 0.97 }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => {
                         addToCart(selectedToy);
                         setSelectedToyId(null);
@@ -1153,9 +1417,11 @@ const Home = () => {
                     </motion.button>
 
                     {getItemQtyInCart(selectedToy.id) > 0 && (
-                      <button
+                      <motion.button
                         type="button"
                         className="ts-btn-secondary"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
                         style={{
                           justifyContent: "center",
                           width: "100%",
@@ -1171,7 +1437,7 @@ const Home = () => {
                           {t("home.openCartBtn")} (
                           {getItemQtyInCart(selectedToy.id)} {t("home.pcs")})
                         </span>
-                      </button>
+                      </motion.button>
                     )}
                   </div>
                 </div>

@@ -110,6 +110,8 @@ const Catalog = () => {
         }
 
         .ts-cat-hero {
+          position: relative;
+          overflow: hidden;
           background: linear-gradient(135deg, #fff5f2 0%, #eef2ff 100%);
           border-radius: 30px;
           padding: 42px 36px;
@@ -130,6 +132,21 @@ const Catalog = () => {
             rgba(30, 27, 75, 0.78) 100%
           );
           border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        .ts-cat-hero-orb {
+          position: absolute;
+          width: 280px;
+          height: 280px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(255, 111, 97, 0.16) 0%,
+            transparent 70%
+          );
+          right: -40px;
+          top: -70px;
+          pointer-events: none;
         }
 
         .ts-cat-badge {
@@ -177,12 +194,15 @@ const Catalog = () => {
         }
 
         .ts-cat-counter-box {
+          position: relative;
+          z-index: 1;
           background: #ffffff;
           padding: 18px 26px;
           border-radius: 22px;
           text-align: center;
           box-shadow: 0 12px 28px rgba(30, 27, 75, 0.06);
           border: 1px solid rgba(99, 102, 241, 0.12);
+          min-width: 150px;
         }
 
         body.ts-dark .ts-cat-counter-box {
@@ -193,7 +213,7 @@ const Catalog = () => {
 
         .ts-cat-counter-box strong {
           display: block;
-          font-size: 1.9rem;
+          font-size: 1.95rem;
           font-weight: 900;
           color: #ff6f61;
           line-height: 1.1;
@@ -354,6 +374,7 @@ const Catalog = () => {
         }
 
         .ts-cat-pill {
+          position: relative;
           padding: 8px 16px;
           border-radius: 999px;
           border: 1.5px solid #e5e7eb;
@@ -362,7 +383,8 @@ const Catalog = () => {
           font-size: 0.86rem;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.2s ease;
+          z-index: 1;
+          transition: color 0.2s ease, border-color 0.2s ease;
         }
 
         body.ts-dark .ts-cat-pill {
@@ -377,10 +399,17 @@ const Catalog = () => {
         }
 
         .ts-cat-pill.active {
-          background: linear-gradient(135deg, #ff6f61 0%, #ff8a5b 100%);
           border-color: transparent;
           color: #ffffff;
+        }
+
+        .ts-cat-pill-bg {
+          position: absolute;
+          inset: -1.5px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #ff6f61 0%, #ff8a5b 100%);
           box-shadow: 0 6px 14px rgba(255, 111, 97, 0.28);
+          z-index: -1;
         }
 
         .ts-cat-reset-btn {
@@ -409,7 +438,7 @@ const Catalog = () => {
           color: #ffffff;
         }
 
-        /* PRODUCTS GRID */
+        /* PRODUCTS GRID + SHINE SWEEP */
         .ts-cat-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
@@ -417,6 +446,7 @@ const Catalog = () => {
         }
 
         .ts-cat-card {
+          position: relative;
           background: #ffffff;
           border-radius: 26px;
           overflow: hidden;
@@ -424,7 +454,7 @@ const Catalog = () => {
           box-shadow: 0 12px 30px rgba(30, 27, 75, 0.05);
           display: flex;
           flex-direction: column;
-          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+          transition: box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
         body.ts-dark .ts-cat-card {
@@ -434,8 +464,40 @@ const Catalog = () => {
         }
 
         .ts-cat-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 22px 44px rgba(30, 27, 75, 0.11);
+          border-color: rgba(255, 111, 97, 0.34);
+          box-shadow: 0 24px 46px rgba(30, 27, 75, 0.13);
+        }
+
+        .ts-cat-card::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -130%;
+          width: 65%;
+          height: 100%;
+          background: linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.34) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          transform: skewX(-22deg);
+          pointer-events: none;
+          z-index: 3;
+          transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.ts-dark .ts-cat-card::after {
+          background: linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.12) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+        }
+
+        .ts-cat-card:hover::after {
+          left: 165%;
         }
 
         .ts-cat-img-box {
@@ -453,17 +515,18 @@ const Catalog = () => {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          transition: transform 0.45s ease;
+          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .ts-cat-card:hover .ts-cat-img-box img {
-          transform: scale(1.06);
+          transform: scale(1.07);
         }
 
         .ts-cat-in-cart-pill {
           position: absolute;
           top: 14px;
           left: 14px;
+          z-index: 2;
           display: inline-flex;
           align-items: center;
           gap: 5px;
@@ -480,6 +543,7 @@ const Catalog = () => {
           position: absolute;
           top: 14px;
           right: 14px;
+          z-index: 2;
           width: 40px;
           height: 40px;
           border-radius: 13px;
@@ -491,7 +555,7 @@ const Catalog = () => {
           justify-content: center;
           cursor: pointer;
           box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, color 0.2s ease;
         }
 
         body.ts-dark .ts-cat-eye-btn {
@@ -580,7 +644,7 @@ const Catalog = () => {
         }
 
         .ts-cat-add-btn:hover {
-          box-shadow: 0 12px 24px rgba(255, 111, 97, 0.36);
+          box-shadow: 0 12px 24px rgba(255, 111, 97, 0.38);
         }
 
         .ts-cat-card-btn {
@@ -596,7 +660,7 @@ const Catalog = () => {
           font-size: 0.86rem;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: background 0.2s ease, color 0.2s ease;
         }
 
         body.ts-dark .ts-cat-card-btn {
@@ -824,25 +888,54 @@ const Catalog = () => {
           className="ts-cat-hero"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div>
+          <motion.div
+            className="ts-cat-hero-orb"
+            animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          />
+
+          <div style={{ position: "relative", zIndex: 1 }}>
             <div className="ts-cat-badge">
-              <Sparkles size={15} />
+              <motion.span
+                style={{ display: "inline-flex" }}
+                animate={{ rotate: [0, 16, -14, 0] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Sparkles size={15} />
+              </motion.span>
               <span>{t("catalog.badge")}</span>
             </div>
             <h1 className="ts-cat-title">{t("catalog.title")}</h1>
             <p className="ts-cat-subtitle">{t("catalog.subtitle")}</p>
           </div>
 
-          <div className="ts-cat-counter-box">
-            <strong>{filteredToys.length}</strong>
+          <motion.div
+            className="ts-cat-counter-box"
+            whileHover={{ y: -3, scale: 1.03 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+          >
+            <motion.strong
+              key={filteredToys.length}
+              initial={{ scale: 0.65, y: -6 }}
+              animate={{ scale: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 450, damping: 20 }}
+            >
+              {filteredToys.length}
+            </motion.strong>
             <span>{t("catalog.foundLabel")}</span>
-          </div>
+          </motion.div>
         </motion.section>
 
         {/* SEARCH & FILTER TOOLBAR */}
-        <section className="ts-cat-toolbar" aria-label={t("catalog.badge")}>
+        <motion.section
+          className="ts-cat-toolbar"
+          aria-label={t("catalog.badge")}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
+        >
           <div className="ts-cat-top-controls">
             <div className="ts-cat-search-wrap">
               <Search size={18} className="ts-cat-search-icon" />
@@ -853,16 +946,22 @@ const Catalog = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="ts-cat-clear-search"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                >
-                  <X size={14} />
-                </button>
-              )}
+              <AnimatePresence>
+                {searchQuery && (
+                  <motion.button
+                    type="button"
+                    className="ts-cat-clear-search"
+                    onClick={() => setSearchQuery("")}
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    whileTap={{ scale: 0.85 }}
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="ts-cat-sort-wrap">
@@ -882,32 +981,52 @@ const Catalog = () => {
 
           <div className="ts-cat-pills">
             <div className="ts-cat-pill-list">
-              {priceFilters.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ts-cat-pill ${
-                    priceRange === item.id ? "active" : ""
-                  }`}
-                  onClick={() => setPriceRange(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {priceFilters.map((item) => {
+                const isActive = priceRange === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    className={`ts-cat-pill ${isActive ? "active" : ""}`}
+                    onClick={() => setPriceRange(item.id)}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="ts-catalog-price-pill"
+                        className="ts-cat-pill-bg"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    {item.label}
+                  </motion.button>
+                );
+              })}
             </div>
 
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className="ts-cat-reset-btn"
-                onClick={resetFilters}
-              >
-                <RotateCcw size={14} />
-                <span>{t("catalog.resetFilters")}</span>
-              </button>
-            )}
+            <AnimatePresence>
+              {hasActiveFilters && (
+                <motion.button
+                  type="button"
+                  className="ts-cat-reset-btn"
+                  onClick={resetFilters}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.94 }}
+                >
+                  <RotateCcw size={14} />
+                  <span>{t("catalog.resetFilters")}</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
-        </section>
+        </motion.section>
 
         {/* PRODUCTS GRID OR EMPTY STATE */}
         {filteredToys.length > 0 ? (
@@ -920,10 +1039,16 @@ const Catalog = () => {
                     layout
                     key={toy.id}
                     className="ts-cat-card"
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0, scale: 0.92, y: 18 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3 }}
+                    whileHover={{ y: -8 }}
+                    transition={{
+                      duration: 0.32,
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 25,
+                    }}
                   >
                     <div className="ts-cat-img-box">
                       <img
@@ -935,18 +1060,24 @@ const Catalog = () => {
                         }}
                       />
                       {qtyInCart > 0 && (
-                        <span className="ts-cat-in-cart-pill">
+                        <motion.span
+                          className="ts-cat-in-cart-pill"
+                          initial={{ scale: 0.7, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                        >
                           <Check size={13} /> {t("home.inCart")}: {qtyInCart}
-                        </span>
+                        </motion.span>
                       )}
-                      <button
+                      <motion.button
                         type="button"
                         className="ts-cat-eye-btn"
                         onClick={() => setSelectedToyId(toy.id)}
+                        whileHover={{ scale: 1.12, rotate: 6 }}
+                        whileTap={{ scale: 0.9 }}
                         title={t("home.details")}
                       >
                         <Eye size={18} />
-                      </button>
+                      </motion.button>
                     </div>
 
                     <div className="ts-cat-card-body">
@@ -961,18 +1092,21 @@ const Catalog = () => {
                             type="button"
                             className="ts-cat-add-btn"
                             onClick={() => addToCart(toy)}
-                            whileTap={{ scale: 0.96 }}
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.94 }}
                           >
                             <ShoppingBag size={16} />
                             <span>{t("home.addToCart")}</span>
                           </motion.button>
-                          <button
+                          <motion.button
                             type="button"
                             className="ts-cat-card-btn"
                             onClick={() => setSelectedToyId(toy.id)}
+                            whileHover={{ scale: 1.04 }}
+                            whileTap={{ scale: 0.94 }}
                           >
                             {t("home.details")}
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     </div>
@@ -987,20 +1121,26 @@ const Catalog = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="ts-cat-empty-icon">
+            <motion.div
+              className="ts-cat-empty-icon"
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+            >
               <PackageOpen size={32} />
-            </div>
+            </motion.div>
             <h3>{t("catalog.emptyTitle")}</h3>
             <p>{t("catalog.emptyDesc")}</p>
-            <button
+            <motion.button
               type="button"
               className="ts-cat-add-btn"
               onClick={resetFilters}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.95 }}
               style={{ margin: "0 auto" }}
             >
               <RotateCcw size={15} />
               <span>{t("catalog.showAllBtn")}</span>
-            </button>
+            </motion.button>
           </motion.div>
         )}
 
@@ -1016,19 +1156,22 @@ const Catalog = () => {
             >
               <motion.div
                 className="ts-cat-modal"
-                initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                initial={{ opacity: 0, scale: 0.9, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 20 }}
+                exit={{ opacity: 0, scale: 0.9, y: 24 }}
+                transition={{ type: "spring", stiffness: 360, damping: 28 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <button
+                <motion.button
                   type="button"
                   className="ts-cat-modal-close"
                   onClick={() => setSelectedToyId(null)}
+                  whileHover={{ rotate: 90, scale: 1.08 }}
+                  whileTap={{ scale: 0.9 }}
                   aria-label="Close"
                 >
                   <X size={18} />
-                </button>
+                </motion.button>
 
                 <img
                   src={selectedToy.image}
@@ -1077,7 +1220,8 @@ const Catalog = () => {
                     <motion.button
                       type="button"
                       className="ts-cat-order-btn"
-                      whileTap={{ scale: 0.97 }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => {
                         addToCart(selectedToy);
                         setSelectedToyId(null);
@@ -1089,9 +1233,11 @@ const Catalog = () => {
                     </motion.button>
 
                     {getItemQtyInCart(selectedToy.id) > 0 && (
-                      <button
+                      <motion.button
                         type="button"
                         className="ts-cat-open-cart-btn"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           setSelectedToyId(null);
                           openCart();
@@ -1101,7 +1247,7 @@ const Catalog = () => {
                           {t("home.openCartBtn")} (
                           {getItemQtyInCart(selectedToy.id)} {t("home.pcs")})
                         </span>
-                      </button>
+                      </motion.button>
                     )}
                   </div>
                 </div>
