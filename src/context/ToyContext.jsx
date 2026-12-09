@@ -18,27 +18,27 @@ const INITIAL_TOYS = [
     image:
       "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
     description:
-      "Tabiiy jo'ka daraxtidan tayyorlangan ekologik toza Montessori o'yinchog'i. Bolalarning mantiqiy fikrlashi, ranglarni ajratishi va mayda motorikasini rivojlantiradi.",
+      "Tabiiy jo'ka daraxtidan tayyorlangan ekologik toza Montessori o'yinchog'i. Ranglarni ajratish va mayda motorikani rivojlantiradi.",
     i18n: {
       ru: {
         name: "Скандинавская деревянная радуга",
         description:
-          "Экологичная игрушка Монтессори из натуральной липы. Развивает логическое мышление, восприятие цветов и мелкую моторику.",
+          "Экологичная игрушка Монтессори из натуральной липы. Развивает логику, цветовосприятие и мелкую моторику.",
       },
       en: {
         name: "Scandinavian Wooden Rainbow",
         description:
-          "Eco-friendly Montessori toy crafted from natural linden wood. Develops logical thinking, color recognition, and fine motor skills.",
+          "Eco-friendly Montessori toy crafted from natural linden wood. Develops color recognition and fine motor skills.",
       },
       tr: {
         name: "İskandinav Ahşap Gökkuşağı",
         description:
-          "Doğal ıhlamur ağacından üretilmiş çevre dostu Montessori oyuncağı. Mantıksal düşünme, renk algısı ve ince motor becerilerini geliştirir.",
+          "Doğal ıhlamur ağacından üretilmiş çevre dostu Montessori oyuncağı. Renk algısı ve ince motor becerilerini geliştirir.",
       },
       ko: {
         name: "스칸디나비아 원목 무지개 블록",
         description:
-          "천연 피나무로 제작된 친환경 몬테소리 교구입니다. 아이의 논리적 사고력, 색채 감각 및 소근육 발달을 돕습니다.",
+          "천연 피나무로 제작된 친환경 몬테소리 교구입니다. 색채 감각과 소근육 발달을 돕습니다.",
       },
     },
   },
@@ -49,27 +49,27 @@ const INITIAL_TOYS = [
     image:
       "https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=800&q=80",
     description:
-      "Gipoallergen paxta va ultra-yumshoq plyush matodan tikilgan klassik do'st. Har qanday yoshdagi bolalar uchun xavfsiz va eng sevimli sovg'a.",
+      "Gipoallergen paxta va ultra-yumshoq plyush matodan tikilgan klassik do'st. Har qanday yoshdagi bolalar uchun xavfsiz sovg'a.",
     i18n: {
       ru: {
         name: "Мягкий мишка Тедди (XL)",
         description:
-          "Классический друг из гипоаллергенного хлопка и ультрамягкого плюша. Безопасный и любимый подарок для детей любого возраста.",
+          "Классический друг из гипоаллергенного хлопка и нежного плюша. Безопасный и любимый подарок для детей любого возраста.",
       },
       en: {
         name: "Plush Teddy Bear (XL)",
         description:
-          "Classic cuddly friend made from hypoallergenic cotton and ultra-soft plush. A safe and beloved gift for children of all ages.",
+          "Classic cuddly friend made from hypoallergenic cotton and ultra-soft plush. Safe and beloved for all ages.",
       },
       tr: {
         name: "Yumuşak Teddy Ayıcık (XL)",
         description:
-          "Hipoalerjenik pamuk ve ultra yumuşak peluştan dikilmiş klasik oyun arkadaşı. Her yaştan çocuk için güvenli ve sevilen bir hediye.",
+          "Hipoalerjenik pamuk ve yumuşak peluştan dikilmiş klasik oyun arkadaşı. Her yaş için güvenli bir hediye.",
       },
       ko: {
         name: "소프트 테디베어 인형 (XL)",
         description:
-          "저자극성 순면과 부드러운 플러시 원단으로 만든 클래식 애착 인형입니다. 모든 연령대의 아이들에게 안전하고 사랑받는 선물입니다.",
+          "저자극성 순면과 부드러운 플러시 원단으로 만든 클래식 애착 인형입니다. 모든 연령대에 안전합니다.",
       },
     },
   },
@@ -80,27 +80,27 @@ const INITIAL_TOYS = [
     image:
       "https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80",
     description:
-      "Kosmik kema va astronavtlar stansiyasini yig'ish imkonini beruvchi 420 qismli muhandislik to'plami. Tasavvur va sabr-toqatni oshiradi.",
+      "Kosmik kema va orbital stansiyani yig'ish imkonini beruvchi 420 qismli muhandislik to'plami. Tasavvur va sabr-toqatni oshiradi.",
     i18n: {
       ru: {
         name: "Космический конструктор 420 деталей",
         description:
-          "Инженерный набор из 420 деталей для сборки космического корабля и орбитальной станции. Развивает воображение и усидчивость.",
+          "Инженерный набор из 420 деталей для сборки космического корабля и станции. Развивает воображение и усидчивость.",
       },
       en: {
         name: "Space Constructor 420 Pieces",
         description:
-          "420-piece engineering set to build a spaceship and astronaut station. Enhances imagination, focus, and spatial skills.",
+          "420-piece engineering set to build a spaceship and orbital station. Enhances imagination and focus.",
       },
       tr: {
         name: "Uzay Yapı Seti 420 Parça",
         description:
-          "Uzay gemisi ve astronot istasyonu kurmayı sağlayan 420 parçalık mühendislik seti. Hayal gücünü ve sabrı geliştirir.",
+          "Uzay gemisi ve istasyonu kurmayı sağlayan 420 parçalık mühendislik seti. Hayal gücünü ve sabrı geliştirir.",
       },
       ko: {
         name: "우주 탐사 블록 세트 420피스",
         description:
-          "우주선과 우주 정거장을 조립할 수 있는 420피스 엔지니어링 블록 세트입니다. 상상력과 집중력을 키워줍니다.",
+          "우주선과 궤도 정거장을 조립할 수 있는 420피스 엔지니어링 블록 세트입니다. 상상력과 집중력을 키워줍니다.",
       },
     },
   },
@@ -111,27 +111,27 @@ const INITIAL_TOYS = [
     image:
       "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=800&q=80",
     description:
-      "Magnitli vagonlar va yog'och relslardan iborat klassik poyezd. Ekologik bo'yoqlar bilan qoplangan, mustahkam va uzoq yillar xizmat qiladi.",
+      "Magnitli vagonlar va yog'och relslardan iborat klassik poyezd. Ekologik bo'yoqlar bilan qoplangan mustahkam to'plam.",
     i18n: {
       ru: {
         name: "Ретро деревянный поезд",
         description:
-          "Классический поезд с магнитными вагонами и деревянными рельсами. Покрыт безопасными красками, прочный и долговечный.",
+          "Классический поезд с магнитными вагонами и деревянными рельсами. Покрыт безопасными красками на водной основе.",
       },
       en: {
         name: "Retro Wooden Train Set",
         description:
-          "Classic train with magnetic cars and wooden tracks. Finished with non-toxic paints, sturdy and built to last for years.",
+          "Classic train with magnetic cars and wooden tracks. Finished with non-toxic water-based paints.",
       },
       tr: {
         name: "Retro Ahşap Tren Seti",
         description:
-          "Mıknatıslı vagonlar ve ahşap raylardan oluşan klasik tren. Zararsız boyalarla kaplanmıştır, sağlam ve uzun ömürlüdür.",
+          "Mıknatıslı vagonlar ve ahşap raylardan oluşan klasik tren. Zararsız su bazlı boyalarla kaplanmıştır.",
       },
       ko: {
         name: "레트로 원목 기차 놀이 세트",
         description:
-          "자석 연결 객차와 원목 레일로 구성된 클래식 기차 세트입니다. 친환경 무독성 페인트로 마감되어 튼튼하고 오래 사용할 수 있습니다.",
+          "자석 연결 객차와 원목 레일로 구성된 클래식 기차 세트입니다. 친환경 무독성 페인트로 마감되었습니다.",
       },
     },
   },
@@ -152,7 +152,7 @@ const INITIAL_TOYS = [
       en: {
         name: "Smart Interactive Robot",
         description:
-          "Modern STEM robot that responds to voice commands, dances, and introduces children to beginner coding concepts.",
+          "Modern STEM robot that responds to voice commands, dances, and teaches beginner coding concepts.",
       },
       tr: {
         name: "Akıllı İnteraktif Robot",
@@ -162,7 +162,7 @@ const INITIAL_TOYS = [
       ko: {
         name: "스마트 인터랙티브 STEM 로봇",
         description:
-          "음성 명령에 반응하고 춤을 추며 기초 코딩 원리를 재미있게 알려주는 최신형 교육용 스마트 로봇입니다.",
+          "음성 명령에 반응하고 춤을 추며 기초 코딩 원리를 알려주는 최신형 스마트 교육 로봇입니다.",
       },
     },
   },
@@ -173,12 +173,12 @@ const INITIAL_TOYS = [
     image:
       "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80",
     description:
-      "Qo'l mehnati asosida yaratilgan nafis yumshoq quyoncha. Bolalar xonasi interyeriga iliqlik bag'ishlaydi va uxlashda tinchlantiradi.",
+      "Qo'l mehnati asosida yaratilgan nafis yumshoq quyoncha. Bolalar xonasiga iliqlik bag'ishlaydi va uxlashda tinchlantiradi.",
     i18n: {
       ru: {
         name: "Пастельный плюшевый зайчик",
         description:
-          "Нежный зайчик ручной работы. Создает уют в детской комнате и помогает малышу спокойно засыпать.",
+          "Нежный зайчик ручной работы. Создаёт уют в детской комнате и помогает малышу спокойно засыпать.",
       },
       en: {
         name: "Pastel Bunny Plush Doll",
@@ -193,7 +193,937 @@ const INITIAL_TOYS = [
       ko: {
         name: "파스텔 핸드메이드 토끼 인형",
         description:
-          "정성스럽게 수작업으로 만든 부드러운 토끼 인형입니다. 아이 방 인테리어에 따뜻함을 더하고 수면 시 안정감을 줍니다.",
+          "정성스럽게 수작업으로 만든 부드러운 토끼 인형입니다. 수면 시 아이에게 심리적 안정감을 줍니다.",
+      },
+    },
+  },
+  {
+    id: 7,
+    name: "Montessori Shakllar Sorteri «Geometriya»",
+    price: 165000,
+    image:
+      "https://images.unsplash.com/photo-1618842676088-c4d48a6a7c9d?auto=format&fit=crop&w=800&q=80",
+    description:
+      "16 ta rangli yog'och figuralardan iborat mantiqiy sorter. Bolalarga geometrik shakllar va ranglarni farqlashni o'rgatadi.",
+    i18n: {
+      ru: {
+        name: "Сортер Монтессори «Геометрия»",
+        description:
+          "Логический сортер из 16 деревянных фигур. Помогает малышам изучать геометрические формы и цвета.",
+      },
+      en: {
+        name: "Montessori Geometric Shape Sorter",
+        description:
+          "16-piece wooden logic sorter board. Teaches toddlers basic geometric shapes, counting, and colors.",
+      },
+      tr: {
+        name: "Montessori Ahşap Şekil Eşleştirme",
+        description:
+          "16 parçalı ahşap geometrik bulmaca. Çocuklara şekilleri, renkleri ve saymayı oyunla öğretir.",
+      },
+      ko: {
+        name: "몬테소리 원목 도형 맞추기 교구",
+        description:
+          "16개의 원목 도형 블록으로 구성된 소터 교구입니다. 유아의 도형 인지와 색채 감각을 길러줍니다.",
+      },
+    },
+  },
+  {
+    id: 8,
+    name: "Yumshoq Dinozavr «Dino-Do'st»",
+    price: 230000,
+    image:
+      "https://images.unsplash.com/photo-1560859251-d563a49c5e4a?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Baxmaldek mayin matodan tikilgan yoqimtoy yashil dinozavr. Quchoqlash va rolli sarguzasht o'yinlari uchun ideal.",
+    i18n: {
+      ru: {
+        name: "Плюшевый динозавр «Дино-друг»",
+        description:
+          "Очаровательный мягкий динозавр из бархатистого плюша. Идеален для объятий и сюжетных игр.",
+      },
+      en: {
+        name: "Cuddly Plush Dinosaur Friend",
+        description:
+          "Adorable velvet-soft green dinosaur plush. Perfect for bedtime hugs and imaginative prehistoric adventures.",
+      },
+      tr: {
+        name: "Yumuşak Peluş Dinozor Arkadaş",
+        description:
+          "Kadife yumuşaklığında sevimli yeşil dinozor peluş. Sarılmak ve macera oyunları için mükemmeldir.",
+      },
+      ko: {
+        name: "보들보들 아기 공룡 애착 인형",
+        description:
+          "벨벳처럼 부드러운 촉감의 귀여운 초록 공룡 인형입니다. 안고 자거나 역할 놀이를 하기에 좋습니다.",
+      },
+    },
+  },
+  {
+    id: 9,
+    name: "Metall Kolleksiya Sportkari GT-R",
+    price: 155000,
+    image:
+      "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=800&q=80",
+    description:
+      "1:24 masshtabdagi mustahkam metall model: eshiklari ochiladi, rezina shinalari va inersion mexanizmi mavjud.",
+    i18n: {
+      ru: {
+        name: "Металлический спорткар GT-R (1:24)",
+        description:
+          "Детализированная металлическая модель с открывающимися дверями, резиновыми шинами и инерционным ходом.",
+      },
+      en: {
+        name: "Die-Cast Metal Sports Car GT-R",
+        description:
+          "1:24 scale alloy model car featuring opening doors, rubber tires, and pull-back action.",
+      },
+      tr: {
+        name: "Metal Koleksiyon Spor Araba GT-R",
+        description:
+          "1:24 ölçekli açılır kapılı, kauçuk lastikli ve çek-bırak mekanizmalı dayanıklı metal model araba.",
+      },
+      ko: {
+        name: "다이캐스트 메탈 스포츠카 GT-R (1:24)",
+        description:
+          "문이 열리고 고무 타이어와 풀백 주행 기능을 갖춘 정교한 1:24 스케일 합금 미니카입니다.",
+      },
+    },
+  },
+  {
+    id: 10,
+    name: "Ikki Qavatli Yog'och Qo'g'irchoq Uyi",
+    price: 680000,
+    image:
+      "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80",
+    description:
+      "18 ta miniatyura mebel jihozlari bilan birga keladigan keng yog'och uy. Bolalarda ijtimoiy tasavvur va didni shakllantiradi.",
+    i18n: {
+      ru: {
+        name: "Двухэтажный деревянный кукольный домик",
+        description:
+          "Просторный дом из натурального дерева с 18 предметами мини-мебели. Развивает воображение и чувство стиля.",
+      },
+      en: {
+        name: "Two-Story Wooden Dollhouse",
+        description:
+          "Spacious natural wood dollhouse complete with 18 miniature furniture pieces for creative roleplay.",
+      },
+      tr: {
+        name: "İki Katlı Ahşap Bebek Evi",
+        description:
+          "18 parça minyatür mobilyasıyla birlikte gelen geniş ahşap ev. Yaratıcı rol oyunlarını destekler.",
+      },
+      ko: {
+        name: "2층 원목 인형의 집 풀세트",
+        description:
+          "18종의 미니어처 가구가 포함된 2층 원목 인형의 집입니다. 아이의 상상력과 공간 구성 능력을 키워줍니다.",
+      },
+    },
+  },
+  {
+    id: 11,
+    name: "3D Yog'och Boshqotirma «Dunyo Xaritasi»",
+    price: 210000,
+    image:
+      "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Qit'alar va hayvonot olami tasvirlangan yorqin yog'och pazl. Geografiya va mantiqiy tafakkurni o'yin orqali o'rgatadi.",
+    i18n: {
+      ru: {
+        name: "Деревянный пазл «Карта мира и животные»",
+        description:
+          "Красочный пазл из дерева с материками и обитателями планеты. Знакомит детей с географией в игровой форме.",
+      },
+      en: {
+        name: "Wooden World Map & Animals Puzzle",
+        description:
+          "Colorful wooden jigsaw map showcasing continents and wildlife. Introduces geography through hands-on play.",
+      },
+      tr: {
+        name: "Ahşap Dünya Haritası ve Hayvanlar Yapbozu",
+        description:
+          "Kıtaları ve hayvanları tanıtan renkli ahşap yapboz. Coğrafyayı eğlenceli bir oyuna dönüştürür.",
+      },
+      ko: {
+        name: "세계 지도와 동물 친구들 원목 퍼즐",
+        description:
+          "대륙과 대표 동물들이 그려진 컬러풀한 원목 퍼즐입니다. 놀이를 통해 자연스럽게 세계 지리를 익힐 수 있습니다.",
+      },
+    },
+  },
+  {
+    id: 12,
+    name: "Ijodiy Qurilish Kubiklari To'plami (100 Qism)",
+    price: 260000,
+    image:
+      "https://images.unsplash.com/photo-1585366119957-e9730b6d0f60?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Tabiiy qayin yog'ochidan tayyorlangan 100 ta silliq kubik va arxitektura bloklari. Qal'alar va ko'priklar qurish uchun.",
+    i18n: {
+      ru: {
+        name: "Набор строительных кубиков (100 деталей)",
+        description:
+          "100 гладких архитектурных блоков из натурального бука для строительства замков, башен и мостов.",
+      },
+      en: {
+        name: "Natural Beechwood Building Blocks (100 Pcs)",
+        description:
+          "100 smooth-sanded beechwood blocks in varied architectural shapes for building castles and bridges.",
+      },
+      tr: {
+        name: "Doğal Kayın Ahşap Yapı Blokları (100 Parça)",
+        description:
+          "Kaleler ve köprüler inşa etmek için pürüzsüz 100 adet doğal kayın ağacı yapı bloğu.",
+      },
+      ko: {
+        name: "천연 너도밤나무 원목 쌓기 블록 100피스",
+        description:
+          "성, 다리, 탑을 자유롭게 쌓을 수 있는 100피스의 매끄러운 천연 너도밤나무 원목 블록 세트입니다.",
+      },
+    },
+  },
+  {
+    id: 13,
+    name: "Yumshoq Yakkashox «Bulutcha»",
+    price: 240000,
+    image:
+      "https://images.unsplash.com/photo-1558060370-d644479cb6f7?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Kamalak rangli yolli mayin yakkashox o'yinchoq. Tug'ilgan kun va bayramlar uchun eng orzu qilingan sovg'alardan biri.",
+    i18n: {
+      ru: {
+        name: "Плюшевый единорог «Облачко»",
+        description:
+          "Нежный единорог с радужной гривой из гипоаллергенного плюша. Один из самых желанных подарков на день рождения.",
+      },
+      en: {
+        name: "Dreamy Cloud Unicorn Plush",
+        description:
+          "Ultra-soft plush unicorn with pastel rainbow mane. A magical birthday gift for little dreamers.",
+      },
+      tr: {
+        name: "Gökkuşağı Yeleli Peluş Tekboynuz",
+        description:
+          "Pastel gökkuşağı yeleli yumuşacık peluş unicorn. Doğum günleri için en sevilen hediyelerden biri.",
+      },
+      ko: {
+        name: "파스텔 무지개 유니콘 애착 인형",
+        description:
+          "부드러운 파스텔 무지개 갈기를 가진 사랑스러운 유니콘 인형입니다. 생일 선물로 인기가 높습니다.",
+      },
+    },
+  },
+  {
+    id: 14,
+    name: "Yog'och Choy Marosimi va Oshxona To'plami",
+    price: 235000,
+    image:
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Choynak, finjonlar, likopchalar va yog'och shirinliklardan iborat 15 qismli to'plam. Mehmondo'stlik va muloqotni o'rgatadi.",
+    i18n: {
+      ru: {
+        name: "Деревянный набор для чаепития (15 предметов)",
+        description:
+          "Чайник, чашки, блюдца и деревянные сладости. Развивает коммуникацию и навыки сюжетно-ролевой игры.",
+      },
+      en: {
+        name: "Wooden Afternoon Tea Party Set (15 Pcs)",
+        description:
+          "Teapot, cups, saucers, and wooden treats. Encourages social skills, sharing, and imaginative play.",
+      },
+      tr: {
+        name: "Ahşap Çay Saati ve Mutfak Seti (15 Parça)",
+        description:
+          "Çaydanlık, fincanlar ve ahşap kurabiyelerden oluşan 15 parçalık set. Paylaşma ve iletişim becerilerini geliştirir.",
+      },
+      ko: {
+        name: "원목 애프터눈 티 파티 놀이 세트 15종",
+        description:
+          "주전자, 찻잔, 접시, 원목 디저트로 구성된 15종 소꿉놀이 세트입니다. 사회성과 표현력을 길러줍니다.",
+      },
+    },
+  },
+  {
+    id: 15,
+    name: "Mini-Dron Kvadrocopter «SkyKid»",
+    price: 490000,
+    image:
+      "https://images.unsplash.com/photo-1563396983906-b3795482a59a?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Parraklari himoyalangan va balandlikni avtomatik ushlab turuvchi xavfsiz bolalar droni. Uyda ham uchirish mumkin.",
+    i18n: {
+      ru: {
+        name: "Мини-дрон с защитой лопастей «SkyKid»",
+        description:
+          "Безопасный детский квадрокоптер с защитным каркасом и автоудержанием высоты. Подходит для полётов дома.",
+      },
+      en: {
+        name: "SkyKid Guarded Mini Quadcopter Drone",
+        description:
+          "Kid-friendly mini drone with 360° propeller guards and auto-hover mode. Safe for indoor and outdoor flights.",
+      },
+      tr: {
+        name: "Pervane Korumalı Mini Drone «SkyKid»",
+        description:
+          "Tam korumalı pervane kafesi ve otomatik yükseklik sabitleme özelliğine sahip güvenli çocuk dronu.",
+      },
+      ko: {
+        name: "스카이키드 안전 가드 미니 드론",
+        description:
+          "360도 프로펠러 보호 가드와 자동 호버링 기능을 갖춘 어린이 입문용 미니 드론입니다. 실내 비행도 안전합니다.",
+      },
+    },
+  },
+  {
+    id: 16,
+    name: "Qurilish Ekskavatori «Kuchli Kovsh»",
+    price: 265000,
+    image:
+      "https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=800&q=80",
+    description:
+      "360° aylanuvchi kabina va harakatlanuvchi kovshga ega yirik maxsus texnika. Uyda ham, qumloqda ham o'ynash uchun qulay.",
+    i18n: {
+      ru: {
+        name: "Строительный экскаватор с подвижным ковшом",
+        description:
+          "Крупная спецтехника с поворотной на 360° кабиной и прочным ковшом. Подходит для игр дома и в песочнице.",
+      },
+      en: {
+        name: "Heavy-Duty Toy Excavator",
+        description:
+          "Large construction vehicle with 360-degree rotating cab and articulated scoop. Great for indoor and sandbox play.",
+      },
+      tr: {
+        name: "Hareketli Kepçeli İnşaat Ekskavatörü",
+        description:
+          "360 derece dönebilen kabinli ve sağlam kepçeli büyük iş makinesi. Evde ve kum havuzunda oynamak için idealdir.",
+      },
+      ko: {
+        name: "중장비 굴착기 포크레인 장난감",
+        description:
+          "360도 회전 운전석과 튼튼한 버킷을 갖춘 대형 건설 중장비 완구입니다. 실내외 및 모래놀이에 모두 적합합니다.",
+      },
+    },
+  },
+  {
+    id: 17,
+    name: "Yog'och Ksilofon «Kamalak Ohanglari»",
+    price: 175000,
+    image:
+      "https://images.unsplash.com/photo-1599623560574-39d485900c95?auto=format&fit=crop&w=800&q=80",
+    description:
+      "8 ta tiniq tovushli metall plastina va ikkita yog'och tayoqchali musiqiy asbob. Ritm va eshitish qobiliyatini rivojlantiradi.",
+    i18n: {
+      ru: {
+        name: "Деревянный ксилофон «Радужные ноты»",
+        description:
+          "Музыкальный инструмент с 8 звонкими пластинами и двумя палочками. Развивает чувство ритма и музыкальный слух.",
+      },
+      en: {
+        name: "Rainbow Wooden Xylophone",
+        description:
+          "Musical instrument with 8 tuned chime bars and two wooden mallets. Develops rhythm and auditory perception.",
+      },
+      tr: {
+        name: "Gökkuşağı Ahşap Ksilofon",
+        description:
+          "8 net tonlu metal plakalı ve iki ahşap bagetli müzik aleti. Çocuklarda ritim duygusu ve işitsel algıyı geliştirir.",
+      },
+      ko: {
+        name: "무지개 8음계 원목 실로폰",
+        description:
+          "맑고 정확한 음정을 내는 8개의 건반과 나무 채 2개로 구성된 악기입니다. 리듬감과 청각 발달을 돕습니다.",
+      },
+    },
+  },
+  {
+    id: 18,
+    name: "Yog'och Begovel «Skandi-Bayk»",
+    price: 650000,
+    image:
+      "https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&w=800&q=80",
+    description:
+      "O'rindiq balandligi sozlanadigan va yumshoq shinali yengil yog'och muvozanat velosipedi. 2–5 yoshli bolalar uchun.",
+    i18n: {
+      ru: {
+        name: "Деревянный беговел «Сканди-Байк»",
+        description:
+          "Лёгкий балансировочный велосипед из дерева с регулируемым сиденьем. Помогает детям 2–5 лет уверенно держать равновесие.",
+      },
+      en: {
+        name: "Scandi Wooden Balance Bike",
+        description:
+          "Lightweight wooden balance bike with adjustable seat height and cushioned tires. Builds confidence for ages 2–5.",
+      },
+      tr: {
+        name: "Scandi Ahşap Denge Bisikleti",
+        description:
+          "Ayarlanabilir sele yüksekliğine sahip hafif ahşap denge bisikleti. 2–5 yaş arası çocukların denge becerisini geliştirir.",
+      },
+      ko: {
+        name: "스칸디 원목 밸런스 바이크",
+        description:
+          "안장 높이 조절이 가능한 가벼운 원목 밸런스 바이크입니다. 2~5세 아이들의 균형 감각 발달에 좋습니다.",
+      },
+    },
+  },
+  {
+    id: 19,
+    name: "Yosh Rassom Katta Ijodiy To'plami",
+    price: 220000,
+    image:
+      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Yog'och chamadoncha ichidagi 120 xil rangli qalam, akvarel bo'yoqlar, mo'yqalam va albom to'plami.",
+    i18n: {
+      ru: {
+        name: "Большой набор юного художника (120 предметов)",
+        description:
+          "Деревянный чемоданчик с карандашами, акварелью, пастелью и кистями. Раскрывает творческий потенциал ребёнка.",
+      },
+      en: {
+        name: "Deluxe Young Artist Case (120 Pcs)",
+        description:
+          "Wooden art case packed with colored pencils, watercolors, pastels, and brushes. Inspires boundless creativity.",
+      },
+      tr: {
+        name: "Genç Sanatçı Ahşap Çantalı Boya Seti",
+        description:
+          "Ahşap çanta içinde 120 parça boya kalemi, sulu boya ve fırça seti. Çocukların sanatsal yaratıcılığını ortaya çıkarır.",
+      },
+      ko: {
+        name: "어린이 원목 케이스 미술 세트 120종",
+        description:
+          "색연필, 수채화 물감, 파스텔, 붓이 원목 케이스에 담긴 종합 미술 세트입니다. 예술적 창의력을 키워줍니다.",
+      },
+    },
+  },
+  {
+    id: 20,
+    name: "Klassik Yog'och Shaxmat va Shashka",
+    price: 280000,
+    image:
+      "https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Yig'iladigan laklangan taxta va qo'lda ishlangan yog'och figuralar to'plami. Strategik fikrlash va oilaviy o'yinlar uchun.",
+    i18n: {
+      ru: {
+        name: "Классические деревянные шахматы и шашки",
+        description:
+          "Складная доска из натурального дерева с фигурами ручной работы. Развивает стратегическое мышление и логику.",
+      },
+      en: {
+        name: "Handcrafted Wooden Chess & Checkers",
+        description:
+          "Foldable lacquered wooden board with carved pieces. Perfect for strategic thinking and family game nights.",
+      },
+      tr: {
+        name: "El Yapımı Ahşap Satranç ve Dama",
+        description:
+          "Katlanabilir doğal ahşap tabla ve özenle işlenmiş taşlar. Stratejik düşünme ve aile oyunları için idealdir.",
+      },
+      ko: {
+        name: "클래식 수공예 원목 체스 & 체커 세트",
+        description:
+          "접이식 원목 보드와 정교하게 깎은 말로 구성된 보드게임입니다. 전략적 사고력과 가족과의 즐거운 시간을 선사합니다.",
+      },
+    },
+  },
+  {
+    id: 21,
+    name: "Yumshoq Tulkicha «O'rmon Do'sti»",
+    price: 195000,
+    image:
+      "https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Tabiiy ranglardagi ultra-yumshoq tulkicha o'yinchoq. Sayohatlarda va uxlashda bolaning ajralmas hamrohiga aylanadi.",
+    i18n: {
+      ru: {
+        name: "Мягкий лисёнок «Лесной друг»",
+        description:
+          "Уютный плюшевый лисёнок в тёплых оттенках. Станет верным спутником малыша дома, на прогулке и во время сна.",
+      },
+      en: {
+        name: "Woodland Plush Fox Companion",
+        description:
+          "Cozy plush fox in warm autumn tones. A comforting travel and bedtime buddy for little ones.",
+      },
+      tr: {
+        name: "Orman Dostu Peluş Tilki",
+        description:
+          "Sıcak tonlarda ultra yumuşak peluş tilki. Evde, yolculukta ve uykuda çocuğunuzun en yakın arkadaşı olur.",
+      },
+      ko: {
+        name: "숲속 친구 아기 여우 애착 인형",
+        description:
+          "따뜻한 색감의 부드러운 아기 여우 인형입니다. 외출할 때나 잠잘 때 아이의 든든한 애착 친구가 되어줍니다.",
+      },
+    },
+  },
+  {
+    id: 22,
+    name: "Vintaj Yog'och Biplan Samolyot",
+    price: 160000,
+    image:
+      "https://images.unsplash.com/photo-1558877385-81a1c7e67d72?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Aylanuvchi parrak va rezina g'ildiraklarga ega retro yog'och samolyot. Bolalar xonasi dekoratsiyasi va faol o'yinlar uchun.",
+    i18n: {
+      ru: {
+        name: "Винтажный деревянный биплан",
+        description:
+          "Ретро-самолёт из дерева с вращающимся пропеллером и резиновыми колёсами. Отлично подходит для игр и декора детской.",
+      },
+      en: {
+        name: "Vintage Wooden Biplane Toy",
+        description:
+          "Retro wooden airplane with spinning propeller and smooth rubber wheels. Great for imaginative flight play and shelf decor.",
+      },
+      tr: {
+        name: "Vintage Ahşap Çift Kanatlı Uçak",
+        description:
+          "Dönen pervanesi ve kauçuk tekerlekleriyle retro ahşap uçak. Hem oyun hem de çocuk odası dekoru için harikadır.",
+      },
+      ko: {
+        name: "빈티지 원목 복엽기 비행기 완구",
+        description:
+          "프로펠러가 회전하고 고무 바퀴가 달린 클래식 원목 비행기입니다. 비행 놀이는 물론 아이 방 인테리어 소품으로도 좋습니다.",
+      },
+    },
+  },
+  {
+    id: 23,
+    name: "O'rgatuvchi Bolalar Konsoli «Aqlli Start»",
+    price: 340000,
+    image:
+      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Mantiqiy viktorinalar, matematika va xotira mashqlarini o'z ichiga olgan ergonomik bolalar o'yin konsoli.",
+    i18n: {
+      ru: {
+        name: "Обучающая игровая консоль «Умный старт»",
+        description:
+          "Эргономичная детская консоль с логическими викторинами, математикой и играми на память. Безопасный для глаз экран.",
+      },
+      en: {
+        name: "Smart Start Kids Learning Console",
+        description:
+          "Ergonomic handheld learning console packed with math puzzles, memory games, and logic quizzes.",
+      },
+      tr: {
+        name: "Akıllı Başlangıç Eğitici Oyun Konsolu",
+        description:
+          "Mantık bulmacaları, matematik ve hafıza oyunları içeren ergonomik çocuk konsolu. Göz dostu ekrana sahiptir.",
+      },
+      ko: {
+        name: "스마트 스타트 어린이 학습 게임 콘솔",
+        description:
+          "수학 퀴즈, 기억력 훈련, 논리 퍼즐이 내장된 인체공학적 학습용 미니 콘솔입니다. 시력 보호 디스플레이를 적용했습니다.",
+      },
+    },
+  },
+  {
+    id: 24,
+    name: "To'qilgan Qo'g'irchoq Amigurumi «Mila»",
+    price: 210000,
+    image:
+      "https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=800&q=80",
+    description:
+      "100% tabiiy paxta ipidan qo'lda to'qilgan mualliflik qo'g'irchog'i. Yechiladigan kiyimlari mayda motorikani mashq qildiradi.",
+    i18n: {
+      ru: {
+        name: "Вязаная кукла амигуруми «Мила»",
+        description:
+          "Авторская кукла ручной вязки из 100% натурального хлопка. Съёмная одежда помогает тренировать мелкую моторику.",
+      },
+      en: {
+        name: "Hand-Crocheted Amigurumi Doll Mila",
+        description:
+          "Artisan doll hand-knitted from 100% natural cotton yarn. Removable outfit pieces help practice fine motor skills.",
+      },
+      tr: {
+        name: "El Örgüsü Amigurumi Bebek Mila",
+        description:
+          "%100 doğal pamuk ipliğinden elde örülmüş özel tasarım bebek. Çıkarılabilir kıyafetleri ince motor becerilerini geliştirir.",
+      },
+      ko: {
+        name: "핸드메이드 코바늘 아미구루미 인형 밀라",
+        description:
+          "100% 천연 순면 실로 정성껏 손뜨개질한 수제 인형입니다. 옷 갈아입히기 놀이를 통해 소근육 발달을 돕습니다.",
+      },
+    },
+  },
+  {
+    id: 25,
+    name: "Bolalar Futbol To'plami (Darvoza + To'p)",
+    price: 275000,
+    image:
+      "https://images.unsplash.com/photo-1591955506264-3f5a6834570a?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Tez yig'iladigan ixcham futbol darvozasi, yumshoq charm to'p va nasos to'plami. Hovlida va tabiat qo'ynida o'ynash uchun.",
+    i18n: {
+      ru: {
+        name: "Детский футбольный набор с воротами",
+        description:
+          "Складные ворота с сеткой, лёгкий мяч и насос в комплекте. Идеально для активных игр во дворе и на природе.",
+      },
+      en: {
+        name: "Kids Mini Soccer Goal & Ball Set",
+        description:
+          "Pop-up soccer goal with net, lightweight ball, and air pump included. Ideal for backyard and park sports fun.",
+      },
+      tr: {
+        name: "Çocuk Mini Futbol Kalesi ve Top Seti",
+        description:
+          "Kolay kurulan fileli kale, hafif futbol topu ve pompa içeren spor seti. Bahçe ve park oyunları için idealdir.",
+      },
+      ko: {
+        name: "키즈 미니 축구 골대 & 축구공 세트",
+        description:
+          "간편하게 조립하는 네트 골대와 가벼운 축구공, 펌프가 포함된 스포츠 세트입니다. 야외 놀이에 안성맞춤입니다.",
+      },
+    },
+  },
+  {
+    id: 26,
+    name: "Yosh Tadqiqotchi Astronomik Teleskopi",
+    price: 520000,
+    image:
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Shtativ va 3 ta almashinuvchi okulyarga ega optik teleskop. Oy kraterlari va yulduzlarni kuzatish orqali fanga qiziqish uyg'otadi.",
+    i18n: {
+      ru: {
+        name: "Астрономический телескоп юного исследователя",
+        description:
+          "Оптический телескоп на штативе с тремя сменными окулярами. Позволяет наблюдать кратеры Луны и звёздное небо.",
+      },
+      en: {
+        name: "Junior Explorer Astronomical Telescope",
+        description:
+          "Optical telescope with sturdy tripod and 3 interchangeable eyepieces. Lets kids explore moon craters and starry skies.",
+      },
+      tr: {
+        name: "Genç Kaşif Astronomik Teleskop Seti",
+        description:
+          "Tripodlu ve 3 değiştirilebilir mercekli optik teleskop. Ay kraterlerini ve yıldızları keşfetmeyi sağlar.",
+      },
+      ko: {
+        name: "어린이 천체 관측 입문용 망원경 세트",
+        description:
+          "삼각대와 3가지 교체형 접안렌즈가 포함된 광학 망원경입니다. 달의 분화구와 밤하늘의 별을 관찰할 수 있습니다.",
+      },
+    },
+  },
+  {
+    id: 27,
+    name: "Radio-Boshqaruvli Drift-Kar Turbo RC",
+    price: 430000,
+    image:
+      "https://images.unsplash.com/photo-1585155770447-2f66e2a397b5?auto=format&fit=crop&w=800&q=80",
+    description:
+      "2.4 GHz pult, LED faralar va qo'shimcha drift shinalariga ega poyga mashinasi. USB orqali quvvatlanadi.",
+    i18n: {
+      ru: {
+        name: "Радиоуправляемый дрифт-кар Turbo RC",
+        description:
+          "Скоростная гоночная машина на пульте 2.4 ГГц с LED-фарами и сменными шинами для дрифта. Зарядка от USB.",
+      },
+      en: {
+        name: "Turbo RC Drift Racing Car",
+        description:
+          "High-speed 2.4GHz remote-control racer with LED headlights and extra drift tires. USB rechargeable battery included.",
+      },
+      tr: {
+        name: "Uzaktan Kumandalı Turbo Drift Yarış Arabası",
+        description:
+          "2.4 GHz kumandalı, LED farlı ve yedek drift lastikli yüksek hızlı yarış arabası. USB ile şarj edilebilir.",
+      },
+      ko: {
+        name: "터보 RC 무선 조종 드리프트 레이싱카",
+        description:
+          "2.4GHz 무선 조종기와 LED 헤드라이트, 교체용 드리프트 타이어를 갖춘 고속 레이싱카입니다. USB 충전식입니다.",
+      },
+    },
+  },
+  {
+    id: 28,
+    name: "Montessori Cho't «Rangli Arifmetika»",
+    price: 140000,
+    image:
+      "https://images.unsplash.com/photo-1555448248-2571daf6344b?auto=format&fit=crop&w=800&q=80",
+    description:
+      "10 qatorli tabiiy yog'och hisob cho'ti. Maktabgacha yoshdagi bolalarga sanash, qo'shish va ayirishni o'rgatadi.",
+    i18n: {
+      ru: {
+        name: "Счёты Монтессори «Цветная арифметика»",
+        description:
+          "Деревянные счёты на 10 рядов с пастельными бусинами. Помогают дошкольникам освоить счёт, сложение и вычитание.",
+      },
+      en: {
+        name: "Montessori Wooden Counting Abacus",
+        description:
+          "10-row natural wood abacus with pastel beads. Helps preschoolers master counting, addition, and subtraction.",
+      },
+      tr: {
+        name: "Montessori Ahşap Renkli Abaküs",
+        description:
+          "10 sıralı pastel boncuklu doğal ahşap abaküs. Okul öncesi çocuklara sayma, toplama ve çıkarmayı oyunla öğretir.",
+      },
+      ko: {
+        name: "몬테소리 10단 원목 주판 교구",
+        description:
+          "파스텔 원목 구슬 10줄로 구성된 수학교구입니다. 미취학 아동이 숫자 세기와 덧셈·뺄셈을 쉽게 익힐 수 있습니다.",
+      },
+    },
+  },
+  {
+    id: 29,
+    name: "Kolleksiya Figurasi «Galaktika Qo'riqchisi»",
+    price: 250000,
+    image:
+      "https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=800&q=80",
+    description:
+      "22 ta harakatlanuvchi bo'g'im va almashinuvchi aksessuarlarga ega detallashgan superqahramon figurasi.",
+    i18n: {
+      ru: {
+        name: "Коллекционная фигурка «Страж Галактики»",
+        description:
+          "Детализированная экшн-фигурка с 22 подвижными точками артикуляции и набором сменных аксессуаров.",
+      },
+      en: {
+        name: "Galaxy Guardian Action Figure",
+        description:
+          "Highly detailed superhero action figure featuring 22 points of articulation and interchangeable accessories.",
+      },
+      tr: {
+        name: "Galaksi Koruyucusu Koleksiyon Figürü",
+        description:
+          "22 hareketli eklem noktasına ve değiştirilebilir aksesuarlara sahip detaylı süper kahraman aksiyon figürü.",
+      },
+      ko: {
+        name: "갤럭시 가디언 관절 액션 피규어",
+        description:
+          "22개 관절 가동 포인트와 교체용 파츠가 포함된 정교한 슈퍼히어로 액션 피규어입니다.",
+      },
+    },
+  },
+  {
+    id: 30,
+    name: "Chibi-Figura «Kosmik Sayohatchi»",
+    price: 190000,
+    image:
+      "https://images.unsplash.com/photo-1580477667995-2b94f01c9516?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Maxsus taglik va qo'shimcha yuz ifodalariga ega yorqin kolleksiya figurkasi. Ish stoli va javon uchun zamonaviy bezak.",
+    i18n: {
+      ru: {
+        name: "Чиби-фигурка «Космический путешественник»",
+        description:
+          "Яркая коллекционная фигурка на подставке со сменными эмоциями. Стильное украшение для рабочего стола или полки.",
+      },
+      en: {
+        name: "Space Traveler Chibi Collectible",
+        description:
+          "Vibrant display figure with custom stand and swappable expressions. A stylish accent for desks and bookshelves.",
+      },
+      tr: {
+        name: "Uzay Gezgini Chibi Koleksiyon Figürü",
+        description:
+          "Özel standlı ve değiştirilebilir yüz ifadeli renkli koleksiyon figürü. Çalışma masası ve raflar için şık bir aksesuar.",
+      },
+      ko: {
+        name: "우주 여행자 치비 컬렉션 피규어",
+        description:
+          "전용 스탠드와 교체 가능한 표정 파츠가 포함된 아기자기한 컬렉션 피규어입니다. 책상이나 선반 장식으로도 좋습니다.",
+      },
+    },
+  },
+  {
+    id: 31,
+    name: "Magnitli 3D Konstruktor «Neon Kristallar» 64 Qism",
+    price: 390000,
+    image:
+      "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Yorug'lik o'tkazuvchi rangli geometrik plitalardan iborat 64 qismli magnitli 3D konstruktor. Qasrlar va raketalar yasash uchun.",
+    i18n: {
+      ru: {
+        name: "Магнитный 3D-конструктор «Неоновые кристаллы» (64 дет.)",
+        description:
+          "64 полупрозрачные геометрические детали с мощными магнитами для строительства замков, ракет и 3D-фигур.",
+      },
+      en: {
+        name: "Magnetic 3D Tiles «Neon Crystals» (64 Pcs)",
+        description:
+          "64 translucent geometric magnetic tiles for building glowing castles, rockets, and 3D structures.",
+      },
+      tr: {
+        name: "Manyetik 3D Yapı Blokları «Neon Kristaller» (64 Parça)",
+        description:
+          "Şatolar, roketler ve 3 boyutlu şekiller inşa etmek için 64 parçalık yarı saydam manyetik geometri seti.",
+      },
+      ko: {
+        name: "네온 크리스탈 3D 자석 블록 64피스",
+        description:
+          "빛이 투과되는 반투명 기하학 자석 타일 64피스로 성, 로켓 등 다양한 입체 조형물을 만들 수 있는 STEM 교구입니다.",
+      },
+    },
+  },
+  {
+    id: 32,
+    name: "Klassik Yog'och Tebranma Otcha",
+    price: 720000,
+    image:
+      "https://images.unsplash.com/photo-1519340241574-2cec6aef0c01?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Xavfsizlik cheklovchisi va silliqlangan tutqichlarga ega mustahkam yog'och otcha. Vestibulyar apparat va muvozanatni oshiradi.",
+    i18n: {
+      ru: {
+        name: "Классическая деревянная лошадка-качалка",
+        description:
+          "Устойчивая деревянная качалка с защитным бортиком и удобными ручками. Развивает координацию и чувство равновесия.",
+      },
+      en: {
+        name: "Classic Wooden Rocking Horse",
+        description:
+          "Sturdy solid-wood rocking horse with removable safety rail and smooth handles. Develops balance and coordination.",
+      },
+      tr: {
+        name: "Klasik Ahşap Sallanan At",
+        description:
+          "Güvenlik korkuluklu ve pürüzsüz tutacaklı sağlam masif ahşap sallanan at. Denge ve koordinasyon gelişimini destekler.",
+      },
+      ko: {
+        name: "클래식 원목 흔들목마",
+        description:
+          "안전 가드와 매끄러운 손잡이를 갖춘 튼튼한 원목 흔들목마입니다. 아이의 균형 감각과 신체 협응력을 키워줍니다.",
+      },
+    },
+  },
+  {
+    id: 33,
+    name: "Yosh Sayohatchi To'plami (Binokl + Kompas)",
+    price: 215000,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Ryukzak, 4x30 binokl, kompas, lupa va fonardan iborat tabiatni o'rganish to'plami. Sayr va sayohatlar uchun ajoyib hamroh.",
+    i18n: {
+      ru: {
+        name: "Набор юного следопыта (бинокль и компас)",
+        description:
+          "Рюкзак исследователя с биноклем 4x30, компасом, лупой и фонариком. Идеально для прогулок, походов и изучения природы.",
+      },
+      en: {
+        name: "Outdoor Explorer Kit (Binoculars & Compass)",
+        description:
+          "Adventure backpack with 4x30 binoculars, compass, magnifying glass, and flashlight. Inspires outdoor nature discovery.",
+      },
+      tr: {
+        name: "Genç Kaşif Doğa Seti (Dürbün ve Pusula)",
+        description:
+          "Sırt çantası, 4x30 dürbün, pusula, büyüteç ve el feneri içeren keşif seti. Doğa yürüyüşleri için harika bir eşlikçi.",
+      },
+      ko: {
+        name: "꼬마 탐험가 아웃도어 세트 (쌍안경 & 나침반)",
+        description:
+          "백팩, 4x30 쌍안경, 나침반, 돋보기, 손전등이 포함된 자연 탐험 세트입니다. 야외 활동과 생태 관찰에 안성맞춤입니다.",
+      },
+    },
+  },
+  {
+    id: 34,
+    name: "Cho'milish Uchun O'rdakchalar To'plami (6 Dona)",
+    price: 85000,
+    image:
+      "https://images.unsplash.com/photo-1532330393533-443990a51d10?auto=format&fit=crop&w=800&q=80",
+    description:
+      "BPA-free xavfsiz yumshoq kauchukdan tayyorlangan 6 ta quvnoq o'rdakcha. Vanna va basseynda cho'milishni qiziqarli qiladi.",
+    i18n: {
+      ru: {
+        name: "Набор утят для купания (6 шт.)",
+        description:
+          "6 весёлых утят из безопасного мягкого материала без BPA. Превращают ежедневное купание в увлекательную игру.",
+      },
+      en: {
+        name: "Bath Duck Family Set (6 Pcs)",
+        description:
+          "6 cheerful floating ducks made from BPA-free soft material. Turns bath time into joyful water play.",
+      },
+      tr: {
+        name: "Banyo Ördek Ailesi Seti (6 Parça)",
+        description:
+          "BPA içermeyen yumuşak malzemeden üretilmiş 6 sevimli yüzen ördek. Banyo saatlerini eğlenceli bir oyuna dönüştürür.",
+      },
+      ko: {
+        name: "목욕놀이 아기 오리 가족 세트 6종",
+        description:
+          "BPA 프리 안전 소재로 만든 귀여운 물놀이 오리 6종 세트입니다. 매일의 목욕 시간을 즐거운 놀이 시간으로 만들어 줍니다.",
+      },
+    },
+  },
+  {
+    id: 35,
+    name: "Dasturlanadigan STEM Robot-Konstruktor RoboKit",
+    price: 690000,
+    image:
+      "https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Sensorlar, motorlar va blokli dasturlash ilovasi bilan ishlaydigan 350 qismli robototexnika to'plami. 8–14 yoshli bolalar uchun.",
+    i18n: {
+      ru: {
+        name: "Программируемый STEM-робот RoboKit",
+        description:
+          "Робототехнический набор из 350 деталей с датчиками, моторами и визуальным программированием. Для детей 8–14 лет.",
+      },
+      en: {
+        name: "Programmable STEM Robotics Kit",
+        description:
+          "350-piece robotics set with sensors, motors, and block-coding app support. Built for young engineers aged 8–14.",
+      },
+      tr: {
+        name: "Programlanabilir STEM Robotik Seti RoboKit",
+        description:
+          "Sensörler, motorlar ve blok kodlama uygulaması destekli 350 parçalık robotik seti. 8–14 yaş arası çocuklar için uygundur.",
+      },
+      ko: {
+        name: "프로그래밍 STEM 로봇 공학 키트 RoboKit",
+        description:
+          "센서, 모터 및 블록 코딩 앱을 지원하는 350피스 로봇 공학 세트입니다. 8~14세 어린이의 코딩과 공학 사고력을 길러줍니다.",
+      },
+    },
+  },
+  {
+    id: 36,
+    name: "Bayramona Sovg'a Boksi «Sehrli Syurpriz»",
+    price: 460000,
+    image:
+      "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=800&q=80",
+    description:
+      "Yumshoq o'yinchoq, yog'och boshqotirma, stikerlar va tabrik otkritkasidan iborat tayyor bayramona sovg'a to'plami.",
+    i18n: {
+      ru: {
+        name: "Подарочный бокс «Волшебный сюрприз»",
+        description:
+          "Готовый праздничный набор: плюшевая игрушка, деревянная головоломка, стикеры и открытка в красивой коробке.",
+      },
+      en: {
+        name: "Magic Surprise Deluxe Gift Box",
+        description:
+          "Ready-to-gift festive bundle including a plush toy, wooden puzzle, sticker pack, and greeting card in a ribboned box.",
+      },
+      tr: {
+        name: "Sihirli Sürpriz Özel Hediye Kutusu",
+        description:
+          "Peluş oyuncak, ahşap yapboz, çıkartma seti ve tebrik kartından oluşan kurdeleli hazır hediye kutusu.",
+      },
+      ko: {
+        name: "매직 서프라이즈 프리미엄 기프트 박스",
+        description:
+          "봉제 인형, 원목 퍼즐, 스티커 팩, 축하 카드가 고급 리본 상자에 담긴 선물용 종합 세트입니다.",
       },
     },
   },
@@ -1728,7 +2658,7 @@ const TRANSLATIONS = {
 };
 
 const STORAGE_KEYS = {
-  TOYS: "toyshop_products_v1",
+  TOYS: "toyshop_products_v2",
   ADMIN: "toyshop_is_admin_v1",
   CART: "toyshop_cart_v1",
   ORDERS: "toyshop_orders_v1",
@@ -1841,7 +2771,6 @@ export const ToyProvider = ({ children }) => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
   };
 
-  // Tarjima funksiyasi: t("nav.home")
   const t = (path) => {
     const keys = path.split(".");
     let current = TRANSLATIONS[lang] || TRANSLATIONS.uz;
@@ -1859,7 +2788,6 @@ export const ToyProvider = ({ children }) => {
     return current;
   };
 
-  // Boshlang'ich o'yinchoqlarni tanlangan tilga mos ko'rsatish
   const getLocalizedToy = (toy) => {
     if (!toy) return toy;
     if (lang !== "uz" && toy.i18n && toy.i18n[lang]) {
@@ -1872,7 +2800,6 @@ export const ToyProvider = ({ children }) => {
     return toy;
   };
 
-  // Narxni tanlangan tilga mos formatlash
   const formatPrice = (price) => {
     const num = Number(price || 0);
     if (lang === "uz") {
